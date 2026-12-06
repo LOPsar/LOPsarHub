@@ -172,7 +172,7 @@ label{display:block;font-size:13px;color:var(--soft);margin-bottom:4px}
 .hrow .t{font-variant-numeric:tabular-nums;font-weight:600}
 </style>
 <section id="tab-hist" hidden>
-  <div class="card"><h2>Cotizaciones guardadas</h2><p class="hint" id="hMsg">Cargando…</p></div>
+  <div class="card"><h2>Cotizaciones guardadas</h2><p class="hint" id="hMsg">Cargando…</p><p class="hint" id="hNote"></p></div>
   <div class="hist" id="hList" style="margin-top:16px"></div>
 </section>
 
@@ -286,13 +286,22 @@ $('new').onclick=()=>{S=blank();fill();say('Cotización nueva.')};
 /* Base de datos: en Claude usa db; fuera (GitHub) usa el navegador */
 let db=null;
 const LS={list(){try{return JSON.parse(localStorage.getItem('cotizaciones')||'[]')}catch(e){return []}},put(x){const L=this.list().filter(y=>y.id!==x.id);L.unshift(x);try{localStorage.setItem('cotizaciones',JSON.stringify(L.slice(0,200)));return true}catch(e){return false}}};
-const hist=async()=>{try{let L;if(db){const q=await db.collection('cotizaciones').orderBy('updated','desc').limit(100).get();L=q.docs.map(d=>({id:d.id,...d.data()}))}else{L=LS.list()}
- $('hMsg').textContent=L.length?`${L.length} guardadas. Tocá una para abrirla.`:'Todavía no hay cotizaciones guardadas.';
+const hist=async()=>{try{let L;if(db){const q=await db.collection('cotizaciones').orderBy('updated','desc').limit(100).get();L=q.docs.map(d=>({id:d.id,...d.data()}))}else if(window.CLOUD&&CLOUD.user){try{L=await CLOUD.list()}catch(e){CLOUD.fail=e;L=LS.list()}}else{L=LS.list()}
+ $('hMsg').textContent=(L.length?`${L.length} guardadas. Tocá una para abrirla.`:'Todavía no hay cotizaciones guardadas.');syncNote();
  $('hList').innerHTML=L.map(x=>`<div class="hrow"><div><h3>${esc(x.cli||'Sin cliente')}</h3><div class="hint">${esc(x.num||'')} · ${esc(x.pro||'')}</div></div><div style="display:flex;gap:10px;align-items:center"><span class="t">${crc(x.total||0)}</span><button class="btn sm" data-open="${esc(x.id)}">Abrir</button></div></div>`).join('');
  $('hList').onclick=e=>{const b=e.target.closest('[data-open]');if(!b)return;const x=L.find(y=>y.id===b.dataset.open);if(!x)return;S=Object.assign(blank(),x.state||{});S.id=x.id;fill();document.querySelector('[data-tab=cot]').click();say('Cotización abierta.')};
 }catch(err){$('hMsg').textContent='No se pudo leer el historial.'}};
 $('save').onclick=async()=>{read();const T=totals();const id=S.id||('c'+Date.now());S.id=id;const rec={cli:S.cli,pro:S.pro,num:S.num,total:T.total,updated:Date.now(),state:JSON.parse(JSON.stringify(S))};
- try{if(db){await db.collection('cotizaciones').doc(id).set(rec)}else if(!LS.put({id,...rec}))throw 0;say(db?'Guardada.':'Guardada en este navegador.');hist()}catch(err){say('No se pudo guardar.')}};
+ try{let cloud=false;
+  if(db){await db.collection('cotizaciones').doc(id).set(rec)}
+  else{const okLS=LS.put({id,...rec});
+   if(window.CLOUD&&CLOUD.user){try{await CLOUD.put(id,rec);cloud=true}catch(e){CLOUD.fail=e;if(!okLS)throw e}}else if(!okLS)throw 0}
+  say(db?'Guardada.':cloud?'Guardada en tu cuenta (se ve en todos tus dispositivos).':'Guardada solo en este navegador.');hist()}catch(err){say('No se pudo guardar.')}};
+const syncNote=()=>{const n=$('hNote');if(!n)return;
+ if(db){n.textContent='';return}
+ if(window.CLOUD&&CLOUD.user){n.textContent=CLOUD.fail?'No se pudo sincronizar con tu cuenta (se guarda en este navegador). Revisa que las reglas de Firebase incluyan «cotizaciones».':'Sincronizado con tu cuenta '+(CLOUD.user.email||'')+'.'}
+ else{n.innerHTML='Sin sesión: se guarda solo en este navegador. <a href="../?next='+encodeURIComponent(location.href)+'" style="color:var(--rec)">Inicia sesión en el Hub</a> para verlo en todos tus dispositivos.'}};
+window.addEventListener('cloud-change',()=>{hist()});
 
 /* Claude: en claude.ai usa sample; fuera, clave propia o abre claude.ai */
 let ask=null;
@@ -314,6 +323,25 @@ hist();
 (async()=>{try{if(window.claude)dl=await claude.use('downloads')}catch(e){}})();
 (async()=>{try{if(window.claude){ask=await claude.use('sample')}}catch(e){}})();
 }
+</script>
+
+<script type="module">
+/* Sincronización con tu cuenta del Hub (Firebase). Si no hay sesión o falla, la app sigue guardando en el navegador. */
+const firebaseConfig={apiKey:"AIzaSyArE42nx13HuxiIbBYJRf-Mwu_8jxnlnl4",authDomain:"inventario-tai.firebaseapp.com",projectId:"inventario-tai",storageBucket:"inventario-tai.firebasestorage.app",messagingSenderId:"304149994706",appId:"1:304149994706:web:85e6535d499cf1c038e10b"};
+try{
+ const [appM,authM,fsM]=await Promise.all([import("https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js"),import("https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js"),import("https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js")]);
+ const app=appM.initializeApp(firebaseConfig),auth=authM.getAuth(app),fdb=fsM.getFirestore(app);
+ const col=()=>fsM.collection(fdb,'users',auth.currentUser.uid,'cotizaciones');
+ const C=window.CLOUD={user:null,fail:null,
+  async list(){const q=await fsM.getDocs(fsM.query(col(),fsM.orderBy('updated','desc'),fsM.limit(200)));C.fail=null;return q.docs.map(d=>({id:d.id,...d.data()}))},
+  async put(id,rec){await fsM.setDoc(fsM.doc(col(),id),rec);C.fail=null}};
+ authM.onAuthStateChanged(auth,async u=>{
+  C.user=u?{uid:u.uid,email:u.email}:null;C.fail=null;
+  if(u){ /* sube una sola vez lo guardado antes en este navegador */
+   try{const k='cotizaciones_subidas_'+u.uid;if(!localStorage.getItem(k)){const L=JSON.parse(localStorage.getItem('cotizaciones')||'[]');for(const x of L){const {id,...rec}=x;await C.put(id,rec)}localStorage.setItem(k,'1')}}catch(e){C.fail=e}}
+  window.dispatchEvent(new Event('cloud-change'));
+ });
+}catch(e){window.CLOUD=null;window.dispatchEvent(new Event('cloud-change'))}
 </script>
 </body>
 </html>
