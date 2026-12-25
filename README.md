@@ -15,3 +15,4 @@ Portal y herramientas para rodajes. Sitio: https://lopsar.github.io/LOPsarHub/
 - Las colecciones que se mueven al compartir están en `DATA`, en `kit/apps.js`.
 
 El protocolo Bluetooth de la app Luces se basa en la documentación de NeewerLite (MIT, © 2021 Xu Lian).
+Nanlite: protocolo documentado por vmedea. Aputure y amaran: Bluetooth Mesh estándar (`luces/malla.js`) con el mensaje 0x26 documentado por wesbos/amaran-BLE-control (MIT) y ESP-LIGHTING-DESK. Una marca nueva se agrega en `luces/marcas.js`.
