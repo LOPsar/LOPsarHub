@@ -1,0 +1,9 @@
+/* Sensores activos por modo (mm). Medidas publicadas o aproximadas por el fabricante; el usuario puede escribir las suyas. */
+export const CAMS=[
+['Blackmagic Pocket 4K',[['DCI 4K',18.96,10],['UHD',17.78,10],['HD ventana',8.89,5]]],
+['Blackmagic Pocket 6K',[['6K',23.1,12.99],['6K 2.4:1',23.1,9.65]]],['Blackmagic URSA Mini Pro 4.6K',[['4.6K',25.34,14.25]]],['Blackmagic Cinema Camera 6K FF',[['6K 3:2',36,24],['6K DCI',36,18.9]]],
+['Sony FX3 / A7S III',[['4K full frame',35.6,20],['Super 35',23.7,13.3]]],['Sony FX6',[['4K full frame',35.6,20],['Super 35',23.7,13.3]]],['Sony FX30 / A6700',[['4K',23.3,13.1]]],['Sony A7 IV',[['4K full frame',35.9,20.2],['Super 35',23.9,13.4]]],['Sony A7 III',[['4K full frame',35.6,20],['Super 35',23.5,13.2]]],['Sony A7R III',[['4K full frame',35.9,20.2],['Super 35',23.5,13.2]]],['Sony Venice',[['6K 3:2',36.2,24.1],['6K 17:9',36.2,19.1]]],
+['Canon C70 / C300 III',[['4K',26.2,13.8]]],['Canon R5 / R6',[['Full frame',36,20.3]]],['Panasonic GH5 / GH6',[['C4K',17.3,9.1],['UHD',17.3,9.7]]],['Panasonic S5 II',[['Full frame',35.6,20],['Super 35',23.5,13.2]]],['Fujifilm X-T4 / X-H2',[['4K',23.5,13.2]]],['Nikon Z6 / Z8',[['Full frame',35.9,20.2]]],
+['ARRI Alexa Mini',[['HD 16:9',23.76,13.37],['2.8K 4:3',23.76,17.82],['Open Gate',28.25,18.17]]],['ARRI Alexa 35',[['4K 16:9',24.88,13.99],['Open Gate',27.99,19.22]]],['ARRI Alexa Mini LF',[['16:9',31.68,17.82],['Open Gate',36.7,25.54]]],['RED Komodo 6K',[['6K 17:9',27.03,14.26]]],['RED V-Raptor VV',[['8K 17:9',40.96,21.6]]],
+['DJI Osmo Pocket 3',[['4K',13.2,7.4]]],['iPhone, cámara principal',[['4K aprox.',9.8,5.5]]],['Full frame, foto',[['36 × 24',36,24]]],['APS-C, foto',[['23.6 × 15.7',23.6,15.7]]],['Super 16',[['16 mm',12.52,7.41]]]];
+export const BOOST=[[1,'Sin adaptador'],[.71,'Speed booster 0.71×'],[.64,'Speed booster 0.64×'],[.58,'Speed booster 0.58×'],[1.4,'Duplicador 1.4×'],[2,'Duplicador 2×']];

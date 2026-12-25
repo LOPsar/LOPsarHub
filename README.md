@@ -1,2 +1,17 @@
-# LOPsarHub
-Main Hub
+# LOPsar Hub
+
+Portal y herramientas para rodajes. Sitio: https://lopsar.github.io/LOPsarHub/
+
+- `index.html`: portada, acceso y buscador.
+- `kit/apps.js`: catálogo. Para sumar una app, agrega una línea aquí y crea su carpeta con `index.html` y `app.js`.
+- `kit/kit.js`: cuenta, guardado en Firestore, rodaje activo, compartir, fotos, PDF y Excel.
+- `kit/kit.css`: sistema visual.
+- `sw.js`: permite abrir las apps sin señal después de la primera visita.
+
+## Datos en Firestore (proyecto inventario-tai)
+
+- `users/{uid}/h_{app}/{id}`: datos privados de cada persona.
+- `hub_shared/{id}`: rodajes compartidos y todo lo que les pertenece (`owner`, `members`).
+- Las colecciones que se mueven al compartir están en `DATA`, en `kit/apps.js`.
+
+El protocolo Bluetooth de la app Luces se basa en la documentación de NeewerLite (MIT, © 2021 Xu Lian).

@@ -5,9 +5,9 @@ export function sol(date,lat,lng){const jd=date/864e5+2440587.5,t=(jd-2451545)/3
  const y=Math.tan(ob/2*R)**2,eq=4/R*(y*Math.sin(2*L*R)-2*e*Math.sin(M*R)+4*e*y*Math.sin(M*R)*Math.cos(2*L*R)-.5*y*y*Math.sin(4*L*R)-1.25*e*e*Math.sin(2*M*R));
  const min=(date/6e4)%1440,ha=((min+eq+4*lng)/4-180)*R,la=lat*R;const sa=Math.sin(la)*Math.sin(dec)+Math.cos(la)*Math.cos(dec)*Math.cos(ha);let alt=Math.asin(sa)/R;
  const az=(Math.atan2(Math.sin(ha),Math.cos(ha)*Math.sin(la)-Math.tan(dec)*Math.cos(la))/R+180+360)%360;
- if(alt>-1)alt+=1.02/Math.tan((alt+10.3/(alt+5.11))*R)/60;return{alt,az}}
+ const g=alt;if(alt>-1)alt+=1.02/Math.tan((alt+10.3/(alt+5.11))*R)/60;return{alt,az,g}}
 /** Cruces por un ángulo durante el día local de `fecha` (YYYY-MM-DD) → {sube,baja} en Date o null */
-export function cruce(fecha,lat,lng,ang){const t0=+new Date(fecha+'T00:00');let sube=null,baja=null,p=sol(t0,lat,lng).alt;for(let m=2;m<=1440;m+=2){const a=sol(t0+m*6e4,lat,lng).alt;if((p<ang)!==(a<ang)){const x=new Date(t0+(m-2+2*(ang-p)/(a-p))*6e4);p<ang?sube=sube||x:baja=x}p=a}return{sube,baja}}
+export function cruce(fecha,lat,lng,ang){const t0=+new Date(fecha+'T00:00');let sube=null,baja=null,p=sol(t0,lat,lng).g;for(let m=2;m<=1440;m+=2){const a=sol(t0+m*6e4,lat,lng).g;if((p<ang)!==(a<ang)){const x=new Date(t0+(m-2+2*(ang-p)/(a-p))*6e4);p<ang?sube=sube||x:baja=x}p=a}return{sube,baja}}
 export const tiempos=(f,lat,lng)=>{const h=cruce(f,lat,lng,-.833),az=cruce(f,lat,lng,-6),a4=cruce(f,lat,lng,-4),d=cruce(f,lat,lng,6);let mx=-99,md=null;const t0=+new Date(f+'T00:00');for(let m=0;m<1440;m+=2){const a=sol(t0+m*6e4,lat,lng).alt;if(a>mx){mx=a;md=new Date(t0+m*6e4)}}return{alba:az.sube,azulFin:a4.sube,sale:h.sube,doradaFin:d.sube,medio:md,max:mx,dorada:d.baja,pone:h.baja,azulIni:a4.baja,noche:az.baja}};
 export const hh=d=>d?d.toLocaleTimeString('es-CR',{hour:'2-digit',minute:'2-digit',hour12:false}):'—';
 export const pos=()=>new Promise((ok,no)=>navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>ok({lat:+p.coords.latitude.toFixed(5),lng:+p.coords.longitude.toFixed(5)}),no,{enableHighAccuracy:true,timeout:12000}):no());
