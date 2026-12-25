@@ -1,0 +1,150 @@
+/* LOPsar · base común: cuenta, nube (Firestore), rodajes compartidos, interfaz y exportación. */
+import {h,html,render,useState,useEffect,useLayoutEffect,useRef,useMemo,useCallback} from './preact.js';
+import {APPS,DATA,icon} from './apps.js';
+export {h,html,render,useState,useEffect,useLayoutEffect,useRef,useMemo,useCallback,APPS,icon};
+const CFG={apiKey:"AIzaSyArE42nx13HuxiIbBYJRf-Mwu_8jxnlnl4",authDomain:"inventario-tai.firebaseapp.com",projectId:"inventario-tai",storageBucket:"inventario-tai.firebasestorage.app",messagingSenderId:"304149994706",appId:"1:304149994706:web:85e6535d499cf1c038e10b"};
+const SDK='https://www.gstatic.com/firebasejs/10.12.0/firebase-',HUB=new URL('../',import.meta.url).href;
+/* ---------- utilidades ---------- */
+export const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+export const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+export const num=v=>{const n=parseFloat(String(v??'').replace(',','.'));return isFinite(n)?n:0};
+export const fix=(n,d=1)=>isFinite(n)?(+n).toFixed(d).replace(/\.0+$|(\.\d*[1-9])0+$/,'$1'):'∞';
+export const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const SYM={CRC:'₡',USD:'$',EUR:'€',MXN:'MX$'};
+export const money=(n,c='CRC')=>{const d=c==='CRC'?0:2,v=Math.abs(+n||0).toFixed(d).split('.');return(n<0?'−':'')+(SYM[c]||'')+v[0].replace(/\B(?=(\d{3})+$)/g,' ')+(v[1]?'.'+v[1]:'')};
+export const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+export const fecha=(s,o={weekday:'short',day:'numeric',month:'short'})=>s?new Date(s+'T12:00').toLocaleDateString('es-CR',o):'';
+export const fechaL=s=>fecha(s,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+export const dias=(s,b=today())=>s?Math.round((new Date(s+'T12:00')-new Date(b+'T12:00'))/864e5):null;
+export const mins=t=>{const m=/^(\d{1,2}):(\d{2})/.exec(t||'');return m?+m[1]*60+ +m[2]:null};
+export const hhmm=m=>{m=((Math.round(m)%1440)+1440)%1440;return String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+export const dur=s=>{s=Math.max(0,Math.round(s));const H=s/3600|0,M=(s%3600)/60|0,S=s%60;return(H?H+':'+String(M).padStart(2,'0'):M)+':'+String(S).padStart(2,'0')};
+export const tc=(sec,fps=24)=>{const nom=Math.round(fps);let f=Math.round(sec*fps);const ff=f%nom;f=(f-ff)/nom;return[f/3600|0,(f%3600)/60|0,f%60,ff].map(x=>String(x).padStart(2,'0')).join(':')};
+export const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+export const local=(k,d)=>{try{const v=localStorage.getItem('lop_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}};
+export const setLocal=(k,v)=>{try{localStorage.setItem('lop_'+k,JSON.stringify(v))}catch(e){}};
+export function useLocal(k,d){const[v,s]=useState(()=>local(k,d));return[v,x=>s(o=>{const n=typeof x==='function'?x(o):x;setLocal(k,n);return n})]}
+/* ---------- nube ---------- */
+let F=null,db=null,auth=null;export const ME={user:null,status:'Conectando'};
+const subs=new Set(),ping=()=>subs.forEach(f=>f());let pend=0,bad=false;
+const state=()=>{ME.status=bad?'Sin guardar':!navigator.onLine?'Sin conexión':pend?'Guardando':'Guardado';ping()};
+addEventListener('online',state);addEventListener('offline',state);
+const clean=v=>JSON.parse(JSON.stringify(v,(k,x)=>x===undefined?null:x));
+const ST={};
+const P=app=>F.collection(db,'users',ME.user.uid,'h_'+app),SH=()=>F.collection(db,'hub_shared');
+const live=app=>{
+ if(ST[app])return ST[app];
+ const s=ST[app]={a:{},b:{},dirty:{},gone:{},list:[],ready:false,ra:false,rb:false,timers:{}};
+ const merge=()=>{const m={...s.a,...s.b,...s.dirty};for(const k in s.gone)delete m[k];s.list=Object.values(m).filter(d=>!d.borrado).sort((x,y)=>(x.created||0)-(y.created||0));s.ready=s.ra&&s.rb;ping();if(s.ready&&app!=='rodaje')heal(app)};s.merge=merge;
+ const rd=q=>{const o={};q.forEach(d=>{o[d.id]={...d.data(),id:d.id}});return o};
+ F.onSnapshot(P(app),q=>{s.a=rd(q);s.ra=true;merge()},e=>{s.ra=true;bad=true;state();merge()});
+ F.onSnapshot(F.query(SH(),F.where('members','array-contains',ME.user.email),F.where('app','==',app)),q=>{s.b=rd(q);s.rb=true;merge()},e=>{console.warn('compartidos',e.code||e);s.rb=true;merge()});
+ return s};
+const membersOf=d=>{const r=d.app==='rodaje'?d:(ST.rodaje?ST.rodaje.list:[]).find(x=>x.id===d.rodaje);return r&&r.members&&r.members.length?r.members:null};
+const refOf=(app,d)=>membersOf({...d,app})||d.owner?F.doc(db,'hub_shared',d.id):F.doc(db,'users',ME.user.uid,'h_'+app,d.id);
+/* si el dueño invita a alguien más, cada quien actualiza los documentos que creó */
+const heal=app=>{for(const d of Object.values(ST[app].b)){if(d.owner!==ME.user.uid)continue;const m=membersOf(d);if(m&&m.join()!==(d.members||[]).join()){d.members=m;F.updateDoc(F.doc(db,'hub_shared',d.id),{members:m}).catch(()=>{})}}};
+async function write(app,d){const s=ST[app]||{dirty:{},a:{},b:{},merge(){}},m=membersOf({...d,app});const x={...d,app};
+ if(m||d.owner){x.owner=d.owner||ME.user.uid;x.members=m||d.members}
+ const {id,...body}=clean(x);if(x.owner&&x.owner!==ME.user.uid){delete body.members;delete body.owner}
+ pend++;state();
+ try{const ref=refOf(app,x);const go=x.owner&&x.owner!==ME.user.uid?F.updateDoc(ref,body):F.setDoc(ref,body);
+  if(navigator.onLine)await go;else go.catch(()=>{});bad=false;if(s.dirty[id]===d){delete s.dirty[id];(x.owner?s.b:s.a)[id]={...x};}}
+ catch(e){bad=true;console.error(e);toast(e.code==='permission-denied'?'No se pudo guardar: tu cuenta no tiene permiso.':'No se pudo guardar. Se reintenta al editar de nuevo.')}
+ pend--;state();s.merge()}
+export const store={
+ list:app=>live(app).list,
+ get:(app,id)=>live(app).list.find(d=>d.id===id),
+ put(app,d,now){const s=live(app);const n={created:Date.now(),rodaje:rodajeId()||'',...d,id:d.id||uid(),updated:Date.now()};s.dirty[n.id]=n;s.merge();clearTimeout(s.timers[n.id]);if(now)write(app,n);else{s.timers[n.id]=setTimeout(()=>{delete s.timers[n.id];write(app,s.dirty[n.id]||n)},700);ME.status='Guardando';ping()}return n},
+ set(app,id,patch){const d=store.get(app,id);if(d)return store.put(app,{...d,...(typeof patch==='function'?patch(d):patch)})},
+ async del(app,d,label='Eliminado'){const s=live(app);clearTimeout(s.timers[d.id]);delete s.dirty[d.id];s.gone[d.id]=1;s.merge();let undo=false;
+  toast(label,'Deshacer',()=>{undo=true;delete s.gone[d.id];s.merge()});
+  const fin=async()=>{if(undo)return;removeEventListener('pagehide',fin);undo=true;try{if(d.owner&&d.owner!==ME.user.uid)await F.updateDoc(refOf(app,d),{borrado:true});else await F.deleteDoc(refOf(app,d));delete s.a[d.id];delete s.b[d.id]}catch(e){toast('No se pudo eliminar.')}delete s.gone[d.id];s.merge()};setTimeout(fin,6000);addEventListener('pagehide',fin)}};
+addEventListener('pagehide',()=>{for(const a in ST)for(const id in ST[a].timers){clearTimeout(ST[a].timers[id]);if(ST[a].dirty[id])write(a,ST[a].dirty[id])}});
+export function useTick(){const[,s]=useState(0);useEffect(()=>{const f=()=>s(x=>x+1);subs.add(f);f();return()=>subs.delete(f)},[])}
+/** Documentos de una colección, filtrados por el rodaje activo (all=true: todos). */
+export function useDocs(app,all){useTick();const s=live(app),r=rodajeId();return all?s.list:s.list.filter(d=>(d.rodaje||'')===r)}
+export const isReady=app=>live(app).ready;
+/* ---------- rodaje activo ---------- */
+let RID=local('rodaje','');export const rodajeId=()=>RID;export const setRodaje=id=>{RID=id||'';setLocal('rodaje',RID);ping()};
+export const useRodaje=()=>{useTick();return live('rodaje').list.find(r=>r.id===RID)||null};
+export const useRodajes=()=>{useTick();return live('rodaje').list};
+export const saveRodaje=(patch)=>{const r=store.get('rodaje',RID);if(r)store.put('rodaje',{...r,...patch})};
+export async function nuevoRodaje(){const n=await prompt2('Nuevo rodaje','Nombre del proyecto','');if(!n)return null;const r=store.put('rodaje',{nombre:n,crew:[],dias:[],escenas:[],moneda:'CRC',rodaje:''},true);setRodaje(r.id);return r}
+/** Invita correos: el rodaje y todo lo que le pertenece pasa a la colección compartida. */
+export async function compartir(r,emails){const me=ME.user.email.toLowerCase();const members=[...new Set([ME.user.email,me,...emails.map(e=>e.trim().toLowerCase()).filter(Boolean)])];
+ const first=!r.owner,rod={...r,owner:r.owner||ME.user.uid,members,app:'rodaje'};const put=async(app,d)=>{const {id,...b}=clean(d);await F.setDoc(F.doc(db,'hub_shared',id),b)};
+ await put('rodaje',rod);
+ if(first){for(const app of DATA){const q=await F.getDocs(F.query(P(app),F.where('rodaje','==',r.id)));for(const x of q.docs){await put(app,{...x.data(),id:x.id,owner:ME.user.uid,members,app});await F.deleteDoc(x.ref)}}await F.deleteDoc(F.doc(db,'users',ME.user.uid,'h_rodaje',r.id))}
+ else for(const app of DATA){const q=await F.getDocs(F.query(SH(),F.where('members','array-contains',ME.user.email),F.where('app','==',app)));for(const x of q.docs)if(x.data().rodaje===r.id&&x.data().owner===ME.user.uid)await F.updateDoc(x.ref,{members})}
+ delete ST.rodaje.dirty[r.id];ST.rodaje.b[r.id]=rod;delete ST.rodaje.a[r.id];ST.rodaje.merge()}
+/* ---------- fotos (un documento por foto, se cargan al verlas) ---------- */
+const PH={};
+export const comprimir=async(file,max=1280)=>{const im=await createImageBitmap(file,{imageOrientation:'from-image'}).catch(()=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=URL.createObjectURL(file)}));let q=.72,m=max,out;do{const k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);out=c.toDataURL('image/jpeg',q);q-=.1;m*=.85}while(out.length>650000&&q>.2);return out};
+export async function guardarFoto(src,rodaje=rodajeId()){const id='f'+uid();PH[id]=src;await write('foto',{id,rodaje,src,created:Date.now()});return id}
+export async function leerFoto(id){if(PH[id])return PH[id];for(const ref of[F.doc(db,'users',ME.user.uid,'h_foto',id),F.doc(db,'hub_shared',id)]){try{const s=await F.getDoc(ref);if(s.exists())return PH[id]=s.data().src}catch(e){}}return''}
+export function Foto({id,...p}){const[s,set]=useState(PH[id]||'');useEffect(()=>{let v=1;leerFoto(id).then(x=>v&&set(x));return()=>{v=0}},[id]);return html`<img ...${p} src=${s||'data:image/gif;base64,R0lGODlhAQABAAAAACw='} alt=${p.alt||'Foto'} loading="lazy" onClick=${p.onClick||(()=>s&&zoom(s))}/>`}
+export function Fotos({ids=[],on,max=12}){const[b,setB]=useState(false);const add=async e=>{const fs=[...e.target.files].slice(0,max-ids.length);e.target.value='';if(!fs.length)return;setB(true);const n=[];for(const f of fs){try{n.push(await guardarFoto(await comprimir(f)))}catch(x){toast('Esa imagen no se pudo leer.')}}setB(false);on([...ids,...n])};
+ return html`<div class="ph">${ids.map(id=>html`<div key=${id}><${Foto} id=${id}/><button class="ib" type="button" aria-label="Quitar foto" onClick=${()=>on(ids.filter(x=>x!==id))}>×</button></div>`)}${ids.length<max&&html`<label class="btn sm" style="min-height:69px;cursor:pointer">${b?'Subiendo…':'Agregar foto'}<input type="file" accept="image/*" multiple hidden onChange=${add}/></label>`}</div>`}
+export const zoom=src=>{const d=document.createElement('div');d.className='zoom';d.innerHTML='<img alt="">';d.firstChild.src=src;d.onclick=()=>d.remove();document.body.append(d)};
+/* ---------- interfaz ---------- */
+let TT;export function toast(t,act,fn){document.querySelector('.toast')?.remove();clearTimeout(TT);const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=t;if(act){const b=document.createElement('button');b.textContent=act;b.onclick=()=>{fn();d.remove()};d.append(b)}document.body.append(d);TT=setTimeout(()=>d.remove(),act?5800:3200)}
+export function Modal({title,onClose,children,foot,wide}){const r=useRef();useEffect(()=>{const k=e=>e.key==='Escape'&&onClose();addEventListener('keydown',k);const o=document.body.style.overflow;document.body.style.overflow='hidden';r.current?.querySelector('input,select,textarea,.btn.pri')?.focus({preventScroll:true});return()=>{removeEventListener('keydown',k);document.body.style.overflow=o}},[]);
+ return html`<div class="ov" onMouseDown=${e=>e.target===e.currentTarget&&onClose()}><div class=${'md'+(wide?' w':'')} role="dialog" aria-modal="true" aria-label=${title} ref=${r}><header><h2>${title}</h2><button class="ib" aria-label="Cerrar" onClick=${onClose}>×</button></header><div>${children}</div>${foot&&html`<footer>${foot}</footer>`}</div></div>`}
+const imp=make=>new Promise(ok=>{const d=document.createElement('div');document.body.append(d);const end=v=>{render(null,d);d.remove();ok(v)};render(make(end),d)});
+export const ask=(title,text,yes='Eliminar')=>imp(end=>html`<${Modal} title=${title} onClose=${()=>end(false)} foot=${html`<button class="btn" onClick=${()=>end(false)}>Cancelar</button><button class="btn pri" onClick=${()=>end(true)}>${yes}</button>`}><p>${text}</p><//>`);
+export const prompt2=(title,label,val='')=>imp(end=>{let v=val;const go=()=>v.trim()&&end(v.trim());return html`<${Modal} title=${title} onClose=${()=>end(null)} foot=${html`<button class="btn" onClick=${()=>end(null)}>Cancelar</button><button class="btn pri" onClick=${go}>Guardar</button>`}><label class="f"><span>${label}</span><input value=${val} onInput=${e=>{v=e.target.value}} onKeyDown=${e=>e.key==='Enter'&&go()}/></label><//>`});
+/** Campo genérico. t: text|number|date|time|area|sel|check|range */
+export function C({l,v,on,t='text',o,ph,hint,list,...p}){const w=e=>on(t==='check'?e.target.checked:t==='number'?(e.target.value===''?'':+e.target.value):e.target.value);
+ if(t==='check')return html`<label class="ck"><input type="checkbox" checked=${!!v} onChange=${w} ...${p}/><span>${l}</span></label>`;
+ const lid=list&&('dl'+(l||p['aria-label']||'').replace(/\W/g,''));
+ const i=t==='area'?html`<textarea value=${v||''} placeholder=${ph} onInput=${w} ...${p}></textarea>`:t==='sel'?html`<select value=${v??''} onChange=${w} ...${p}>${(o||[]).map(x=>{const[a,b]=Array.isArray(x)?x:[x,x];return html`<option value=${a} selected=${String(a)===String(v??'')}>${b}</option>`})}</select>`:html`<input type=${t} value=${v??''} placeholder=${ph} inputmode=${t==='number'?'decimal':undefined} step=${t==='number'?'any':undefined} list=${lid} onInput=${w} ...${p}/>`;
+ const x=html`${i}${list&&html`<datalist id=${lid}>${list.map(q=>html`<option value=${q}/>`)}</datalist>`}`;
+ return l?html`<label class="f"><span>${l}</span>${x}${hint&&html`<small>${hint}</small>`}</label>`:x}
+/** Tabla editable. cols:{k,l,t,o,w,ph,list} */
+export function Ed({rows=[],cols,on,add='Agregar fila',mk=()=>({}),move,extra}){const set=(i,k,v)=>on(rows.map((r,j)=>j===i?{...r,[k]:v}:r));const mv=(i,d)=>{const a=[...rows],[x]=a.splice(i,1);a.splice(i+d,0,x);on(a)};
+ return html`<div class="stack" style="gap:8px">${rows.length>0&&html`<div class="tw"><table class="t ed c"><thead><tr>${cols.map(c=>html`<th style=${c.w?'width:'+c.w:''}>${c.l}</th>`)}${extra&&html`<th></th>`}<th></th></tr></thead><tbody>${rows.map((r,i)=>html`<tr key=${r.id||i}>${cols.map(c=>html`<td data-l=${c.l}><${C} aria-label=${c.l} l=${c.t==='check'?'':undefined} t=${c.t} o=${typeof c.o==='function'?c.o(r):c.o} ph=${c.ph} list=${c.list} v=${r[c.k]} on=${v=>set(i,c.k,v)} rows=${c.t==='area'?1:undefined}/></td>`)}${extra&&html`<td>${extra(r,i)}</td>`}<td style="white-space:nowrap;text-align:right">${move&&html`<button class="ib" aria-label="Subir" disabled=${!i} onClick=${()=>mv(i,-1)}>↑</button><button class="ib" aria-label="Bajar" disabled=${i===rows.length-1} onClick=${()=>mv(i,1)}>↓</button>`}<button class="ib" aria-label="Quitar" onClick=${()=>{const p=rows;on(rows.filter((_,j)=>j!==i));toast('Fila quitada','Deshacer',()=>on(p))}}>×</button></td></tr>`)}</tbody></table></div>`}<div><button class="btn sm" onClick=${()=>on([...rows,{id:uid(),...mk(rows)}])}>${add}</button></div></div>`}
+export const Tabs=({v,on,o})=>html`<div class="tabs" role="tablist">${o.map(([k,l])=>html`<button role="tab" aria-selected=${v===k} class=${v===k?'on':''} onClick=${()=>on(k)}>${l}</button>`)}</div>`;
+export const Empty=({t,p,children})=>html`<div class="empty"><h2>${t}</h2>${p&&html`<p>${p}</p>`}${children}</div>`;
+export const Stats=({o})=>html`<div class="stats">${o.filter(Boolean).map(([l,v,c])=>html`<div><span>${l}</span><b class=${c||''}>${v}</b></div>`)}</div>`;
+export const Head=({t,p,children})=>html`<div class="head"><div><h1>${t}</h1>${p&&html`<p>${p}</p>`}</div>${children&&html`<div class="acts">${children}</div>`}</div>`;
+/** Exige un rodaje activo; si no hay, ofrece crearlo. */
+export function Necesita({children,para}){const r=useRodaje(),l=useRodajes();if(r)return children;return html`<${Empty} t="Elige un rodaje" p=${para||'Esta app trabaja con los datos de un rodaje. Elige uno o crea el primero.'}><div class="row" style="justify-content:center">${l.slice(-4).map(x=>html`<button class="btn" onClick=${()=>setRodaje(x.id)}>${x.nombre}</button>`)}<button class="btn pri" onClick=${nuevoRodaje}>Nuevo rodaje</button></div><//>`}
+/* ---------- salida ---------- */
+export const baja=(name,data,type='text/plain')=>{const b=data instanceof Blob?data:new Blob([data],{type:type+';charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name.replace(/[\\/:*?"<>|]+/g,'-');document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4e3)};
+export const csv=(name,rows)=>baja(name+'.csv','\ufeffsep=;\n'+rows.map(r=>r.map(c=>{c=String(c??'');if(/^[=+@]/.test(c))c="'"+c;return /[;"\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(';')).join('\n'),'text/csv');
+export const comparte=async(text,title)=>{try{if(navigator.share&&matchMedia('(pointer:coarse)').matches){await navigator.share({text,title});return}}catch(e){if(e.name==='AbortError')return}try{await navigator.clipboard.writeText(text);toast('Texto copiado')}catch(e){imp(end=>html`<${Modal} title="Copia el texto" onClose=${()=>end()}><textarea rows="10" readonly>${text}</textarea><//>`)}};
+export function imprime(title,body,{land,css=''}={}){const w=window.open('','_blank');if(!w){toast('Permite las ventanas emergentes para ver el PDF.');return}
+ w.document.write(`<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap"><style>@page{size:letter ${land?'landscape':'portrait'};margin:12mm}*{box-sizing:border-box}body{font:12px/1.4 'IBM Plex Sans',Arial,sans-serif;color:#111;margin:0;padding:24px;max-width:${land?1100:820}px;margin-inline:auto;-webkit-print-color-adjust:exact;print-color-adjust:exact}h1{font:700 30px/1 'Barlow Condensed',Arial;margin:0}h2{font:600 17px/1.1 'Barlow Condensed',Arial;margin:16px 0 6px;border-bottom:2px solid #111;padding-bottom:3px}table{border-collapse:collapse;width:100%}th{text-align:left;font-weight:600;font-size:11px;border-bottom:1px solid #111;padding:4px 6px}td{border-bottom:1px solid #ccc;padding:5px 6px;vertical-align:top}tr,figure{break-inside:avoid}.r{text-align:right}.top{display:flex;justify-content:space-between;gap:20px;align-items:flex-end;margin-bottom:12px}.m{color:#555}.cols{display:grid;grid-template-columns:1fr 1fr;gap:4px 24px}img{max-width:100%}#bar{position:sticky;top:0;background:#fff;padding:0 0 14px;display:flex;gap:8px}#bar button{font:600 14px 'IBM Plex Sans',Arial;padding:10px 16px;border:1px solid #111;background:#111;color:#fff;border-radius:4px}#bar button+button{background:#fff;color:#111}@media print{#bar{display:none}body{padding:0;max-width:none}}${css}</style><div id="bar"><button onclick="print()">Imprimir o guardar PDF</button><button onclick="close()">Cerrar</button></div>${body}</html>`);w.document.close()}
+/* ---------- aparatos ---------- */
+let AC;export const audio=()=>{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC};
+export const beep=(f=1000,ms=100,v=.5)=>{const a=audio(),o=a.createOscillator(),g=a.createGain();o.frequency.value=f;g.gain.value=v;o.connect(g).connect(a.destination);o.start();o.stop(a.currentTime+ms/1000)};
+export function useWake(on=true){useEffect(()=>{if(!on||!navigator.wakeLock)return;let l,v=1;const r=()=>document.visibilityState==='visible'&&navigator.wakeLock.request('screen').then(x=>v?l=x:x.release()).catch(()=>{});r();document.addEventListener('visibilitychange',r);return()=>{v=0;document.removeEventListener('visibilitychange',r);l?.release()}},[on])}
+export function useClock(ms=1000,on=true){const[,s]=useState(0);useEffect(()=>{if(!on)return;const t=setInterval(()=>s(x=>x+1),ms);return()=>clearInterval(t)},[ms,on]);return Date.now()}
+/* ---------- marco ---------- */
+function Top({id,noRod}){useTick();const a=APPS.find(x=>x.id===id),l=live('rodaje').list;const st=ME.status;
+ return html`<header class="k-top"><a class="k-back" href=${HUB} aria-label="Volver al Hub">‹<span>Hub</span></a><div class="k-name"><span style="line-height:0" dangerouslySetInnerHTML=${{__html:icon(id,26)}}></span>${a.n}</div><div class="k-rod">${!noRod&&html`<select aria-label="Rodaje activo" key=${l.length+RID} onChange=${async e=>{if(e.target.value==='+'){e.target.value=RID;await nuevoRodaje();ping()}else setRodaje(e.target.value)}}><option value="" selected=${!RID}>Sin rodaje</option>${l.map(r=>html`<option value=${r.id} selected=${r.id===RID}>${r.nombre}</option>`)}<option value="+">Nuevo rodaje…</option></select>`}</div><button class=${'k-sync '+(st==='Guardando'||st==='Sin conexión'?'w':st==='Sin guardar'?'x':'')} title=${st+' · '+ME.user.email} aria-label=${st} onClick=${()=>toast(st+' · '+ME.user.email)}>${st}</button></header>`}
+export async function start(id,View,{full,noRod}={}){const a=APPS.find(x=>x.id===id);document.title=a.n+' · LOPsar';const root=document.getElementById('app')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'app'}));root.innerHTML='<div class="k-load">Abriendo '+a.n+'…</div>';
+ const ic=document.createElement('link');ic.rel='icon';ic.href='data:image/svg+xml,'+encodeURIComponent(icon(id,64).replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"'));document.head.append(ic);
+ try{navigator.serviceWorker?.register(HUB+'sw.js')}catch(e){}
+ let A,B;try{[A,B,F]=await Promise.all([import(SDK+'app.js'),import(SDK+'auth.js'),import(SDK+'firestore.js')])}catch(e){root.innerHTML='<div class="k-load">No hay conexión y esta app no se ha abierto antes en este aparato.<br><br><button class="btn" onclick="location.reload()">Reintentar</button></div>';return}
+ const app=A.initializeApp(CFG);auth=B.getAuth(app);try{db=F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})})}catch(e){db=F.getFirestore(app)}
+ let on=false;B.onAuthStateChanged(auth,u=>{if(!u){location.replace(HUB+'?next='+encodeURIComponent(location.href));return}if(on)return;on=true;ME.user={uid:u.uid,email:u.email||'',name:u.displayName||u.email};live('rodaje');state();root.innerHTML='';
+  render(html`<${Top} id=${id} noRod=${noRod}/><main class=${'k-main'+(full?' full':'')}><${View}/></main>`,root)})}
+/* ---------- puentes con las otras apps del Hub ---------- */
+const plano=x=>{const d=document.createElement('div');d.innerHTML=x||'';return d.textContent.replace(/\s+/g,' ').trim()};
+/** Guiones de Guionista → [{pid,did,nombre,blocks:[{t,x}]}] */
+export async function guiones(){const q=await F.getDocs(F.query(F.collection(db,'celtx_projects'),F.where('owner','==',ME.user.uid)));const o=[];q.forEach(p=>(p.data().docs||[]).filter(d=>['script','stage'].includes(d.type||d.t)).forEach(d=>o.push({pid:p.id,did:d.id,nombre:(p.data().name||p.data().title||'Guion')+' · '+(d.name||d.title||'')})));return o}
+export async function guion(pid,did){const s=await F.getDoc(F.doc(db,'celtx_projects',pid,'docs',did));if(!s.exists())return[];return(JSON.parse(s.data().json).blocks||[]).map(b=>({t:b.t,x:plano(b.h)})).filter(b=>b.x)}
+const RE=/^(INT\.?\s*\/\s*EXT|I\s*\/\s*E|INT|EXT)[.\s]+(.*)$/i;
+export const escenasDe=bl=>{const o=[];let c=null;for(const b of bl){if(b.t==='scene'){const m=RE.exec(b.x)||[0,'',b.x],q=m[2].split(/\s+[-–—]\s+/),mo=q.length>1?q.pop():'';c={id:uid(),num:String(o.length+1),ie:(m[1]||'').toUpperCase().replace(/\s|\./g,'').replace('I/E','INT/EXT'),lugar:q.join(' - '),momento:mo,desc:'',pers:'',_p:new Set(),_n:0};o.push(c)}else if(c){c._n+=b.x.length;if(b.t==='char')c._p.add(b.x.replace(/\s*\(.*?\)/g,'').trim().toUpperCase());if(b.t==='action'&&!c.desc)c.desc=b.x.slice(0,140)}}return o.map(({_p,_n,...x})=>({...x,pers:[..._p].join(', '),pags:Math.max(1,Math.round(_n/3000*8))}))};
+export async function gear(){const s=await F.getDoc(F.doc(db,'users',ME.user.uid));return s.exists()?(s.data().inventory||[]):[]}
+export const octavos=n=>{n=num(n);const e=n/8|0,r=n%8;return(e?e+(r?' ':''):'')+(r?r+'/8':'')||'0'};
+export const ROLES=['Dirección','Producción','Asistencia de dirección','Dirección de fotografía','Cámara','Foquista','Segundo de cámara','DIT','Gaffer','Eléctrico','Grip','Sonido','Microfonista','Script','Arte','Utilería','Vestuario','Maquillaje y peinado','Edición','Foto fija','Transporte','Catering','Asistente de producción'];
+export const Seg=({v,on,o,l})=>html`<div class="seg" role="group" aria-label=${l}>${o.map(([k,n])=>html`<button type="button" class=${v===k?'on':''} aria-pressed=${v===k} onClick=${()=>on(k)}>${n}</button>`)}</div>`;
+export const escena=(r,id)=>(r?.escenas||[]).find(e=>e.id===id);
+export const escTxt=e=>e?e.num+'. '+[e.ie,e.lugar,e.momento].filter(Boolean).join(' '):'Sin escena';
+export const opEsc=r=>[['','Sin escena'],...(r?.escenas||[]).map(e=>[e.id,escTxt(e)])];
+/** Claqueta compartida entre Pizarra y Continuidad (en este aparato) */
+export const slate=()=>({esc:'',plano:'1',toma:1,rollo:'A001',cam:'A',mos:false,...local('slate_'+rodajeId(),{})});
+export const setSlate=p=>{setLocal('slate_'+rodajeId(),{...slate(),...p});ping()};
