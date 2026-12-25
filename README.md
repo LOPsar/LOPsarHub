@@ -4,6 +4,7 @@ Portal y herramientas para rodajes. Sitio: https://lopsar.github.io/LOPsarHub/
 
 - `index.html`: portada, acceso y buscador.
 - `kit/apps.js`: catálogo. Para sumar una app, agrega una línea aquí y crea su carpeta con `index.html` y `app.js`.
+- `kit/info.js`: puestos, etapas, pasos de uso y relaciones de cada app. Alimenta la portada, la guía y «Sigue con».
 - `kit/kit.js`: cuenta, guardado en Firestore, rodaje activo, compartir, fotos, PDF y Excel.
 - `kit/kit.css`: sistema visual.
 - `sw.js`: permite abrir las apps sin señal después de la primera visita.
