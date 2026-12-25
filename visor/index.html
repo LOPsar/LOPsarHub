@@ -3,12 +3,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Visor"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png">
-<meta name="theme-color" content="#0f172a">
+<meta name="theme-color" content="#0e1013">
 <title>Visor · Tai Montero</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--c:#0f172a;--h:#e2e8f0;--r:#f59e0b;--g:#1e293b;--m:#94a3b8;--line:#334155;--mono:'IBM Plex Mono',ui-monospace,monospace;--disp:'Barlow Condensed','Arial Narrow',sans-serif}
+:root{--c:#0e1013;--h:#ecebe6;--r:#f5a524;--g:#1d2126;--m:#9a9fa8;--line:#3c434c;--mono:'IBM Plex Mono',ui-monospace,monospace;--disp:'Barlow Condensed','Arial Narrow',sans-serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--c);color:var(--h);font-family:'IBM Plex Sans',system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
 #app{position:fixed;inset:0;display:flex;flex-direction:row}
@@ -22,41 +22,41 @@ html,body{margin:0;height:100%;background:var(--c);color:var(--h);font-family:'I
 #cross{position:absolute;left:50%;top:50%;width:18px;height:18px;transform:translate(-50%,-50%);pointer-events:none;opacity:.8;
  background:linear-gradient(var(--h),var(--h)) center/1px 100% no-repeat,linear-gradient(var(--h),var(--h)) center/100% 1px no-repeat}
 #hud{position:absolute;left:8px;right:8px;top:8px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}
-.chip{background:#0f172acc;border:1px solid #334155;border-radius:6px;padding:4px 9px;font:500 12px var(--mono);backdrop-filter:blur(6px)}
+.chip{background:#0e1013cc;border:1px solid #3c434c;border-radius:6px;padding:4px 9px;font:500 12px var(--mono);backdrop-filter:blur(6px)}
 .chip b{color:var(--r);font-weight:600}
 #warn{position:absolute;left:8px;right:8px;bottom:8px;display:flex;flex-direction:column;gap:6px;pointer-events:none}
-.w{background:#ef4444ee;color:#fff;border-radius:10px;padding:7px 10px;font-size:12px;font-weight:500}
-.w.y{background:#fbbf24ee;color:#0f172a}
+.w{background:#c9402fee;color:#fff;border-radius:5px;padding:7px 10px;font-size:12px;font-weight:500}
+.w.y{background:#f5a524ee;color:#0e1013}
 #rail{width:calc(104px + env(safe-area-inset-right));padding:calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + 8px) calc(env(safe-area-inset-bottom) + 8px) 8px;display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;gap:6px;background:var(--c);border-left:1px solid var(--line);z-index:6}
 #rail .btn{padding:9px 2px;font-size:12px;letter-spacing:.4px;text-align:center;text-decoration:none;color:var(--h);display:block}
-#rail h1{font:700 18px var(--disp);text-transform:uppercase;letter-spacing:1.5px;margin:0;text-align:center}#rail h1 i{color:var(--r);font-style:normal}
-.btn{background:var(--g);color:var(--h);border:1px solid #334155;border-radius:8px;padding:11px 14px;font:600 13px var(--disp);letter-spacing:1px;text-transform:uppercase}
-.btn.on{background:var(--r);color:#0f172a;border-color:var(--r)}
+#rail h1{font:700 18px var(--disp);margin:0;text-align:center}#rail h1 i{color:var(--r);font-style:normal}
+.btn{background:var(--g);color:var(--h);border:1px solid #3c434c;border-radius:4px;padding:11px 14px;font:600 15px var(--disp);letter-spacing:.02em}
+.btn.on{background:var(--r);color:#0e1013;border-color:var(--r)}
 #shot{width:60px;height:60px;align-self:center;border-radius:50%;border:3px solid var(--h);background:var(--r);padding:0;flex:none;box-shadow:inset 0 0 0 4px var(--c)}
 #shot:active{transform:scale(.94)}
-#sheet{position:absolute;right:0;top:0;bottom:0;width:min(380px,72%);overflow:auto;background:var(--c);border-left:1px solid #334155;padding:12px 14px calc(env(safe-area-inset-bottom) + 14px);transform:translateX(105%);transition:transform .25s;z-index:5}
+#sheet{position:absolute;right:0;top:0;bottom:0;width:min(380px,72%);overflow:auto;background:var(--c);border-left:1px solid #3c434c;padding:12px 14px calc(env(safe-area-inset-bottom) + 14px);transform:translateX(105%);transition:transform .25s;z-index:5}
 #sheet.open{transform:none}
 #rot{position:fixed;inset:0;z-index:50;background:var(--c);display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:30px}
 #rot svg{width:84px;animation:gira 2.2s ease-in-out infinite}@keyframes gira{0%,25%{transform:rotate(0)}65%,100%{transform:rotate(-90deg)}}
-#rot h2{font:700 30px var(--disp);text-transform:uppercase;letter-spacing:1.5px;margin:0}#rot p{color:var(--m);margin:0;font-size:14px}
+#rot h2{font:700 30px var(--disp);margin:0}#rot p{color:var(--m);margin:0;font-size:14px}
 @media (orientation:portrait){#rot{display:flex}}
-#toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--g);border:1px solid var(--line);border-radius:8px;padding:9px 14px;font-size:13px;z-index:30;display:none;max-width:70%;text-align:center}
+#toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--g);border:1px solid var(--line);border-radius:4px;padding:9px 14px;font-size:13px;z-index:30;display:none;max-width:70%;text-align:center}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
 #gate{padding:16px}#gate h2{font-size:36px}
 .row.one{grid-template-columns:1fr}
-label{display:block;font:500 11px var(--mono);letter-spacing:.8px;text-transform:uppercase;color:var(--m);margin-bottom:4px}
-select,input[type=number]{width:100%;background:var(--g);color:var(--h);border:1px solid #334155;border-radius:10px;padding:10px;font:500 15px 'IBM Plex Sans',sans-serif;appearance:none;-webkit-appearance:none}
+label{display:block;font:500 13px 'IBM Plex Sans',sans-serif;color:var(--m);margin-bottom:4px}
+select,input[type=number]{width:100%;background:var(--g);color:var(--h);border:1px solid #3c434c;border-radius:5px;padding:10px;font:500 15px 'IBM Plex Sans',sans-serif;appearance:none;-webkit-appearance:none}
 input[type=range]{width:100%;accent-color:var(--r)}
 .sw{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 small{color:var(--m);font-size:12px;line-height:1.4;display:block}
-#out{font-size:13px;line-height:1.55;background:var(--g);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:10px}
+#out{font-size:13px;line-height:1.55;background:var(--g);border:1px solid var(--line);border-radius:4px;padding:10px 12px;margin-bottom:10px}
 #out b{color:var(--r)}
 #gate{position:fixed;inset:0;z-index:20;background:var(--c);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px;gap:14px}
-#gate h2{font:700 44px var(--disp);text-transform:uppercase;letter-spacing:2px;margin:0}#gate h2 i{color:var(--r);font-style:normal}
+#gate h2{font:700 44px var(--disp);margin:0}#gate h2 i{color:var(--r);font-style:normal}
 #gate p{color:var(--m);margin:0;max-width:320px;line-height:1.5;font-size:14px}
 .tabs{display:flex;gap:8px;margin-bottom:12px}.tabs .btn{flex:1}
 .pane{display:none}.pane.on{display:block}
-.scn{display:grid;grid-template-columns:72px 1fr auto;gap:10px;align-items:center;background:var(--g);border-radius:12px;padding:8px;margin-bottom:8px}
+.scn{display:grid;grid-template-columns:72px 1fr auto;gap:10px;align-items:center;background:var(--g);border-radius:5px;padding:8px;margin-bottom:8px}
 .scn img,.scn .ph{width:72px;height:44px;object-fit:cover;border-radius:6px;background:#000}
 .scn b{font-weight:600;font-size:14px;display:block}.scn span{color:var(--m);font-size:12px}
 .scn .x{background:none;border:0;color:var(--m);font-size:20px;padding:6px 10px}
@@ -65,9 +65,9 @@ small{color:var(--m);font-size:12px;line-height:1.4;display:block}
 #err{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:30px;font-size:15px;line-height:1.5;color:var(--h);z-index:2}
 </style></head>
 <body>
-<div id="rot"><svg viewBox="0 0 64 100" fill="none" stroke="#f59e0b" stroke-width="4"><rect x="6" y="4" width="52" height="92" rx="9"/><circle cx="32" cy="86" r="3" fill="#f59e0b"/></svg><h2>Gira el teléfono</h2><p>El visor funciona solo en horizontal.</p></div>
+<div id="rot"><svg viewBox="0 0 64 100" fill="none" stroke="#f5a524" stroke-width="4"><rect x="6" y="4" width="52" height="92" rx="9"/><circle cx="32" cy="86" r="3" fill="#f5a524"/></svg><h2>Gira el teléfono</h2><p>El visor funciona solo en horizontal.</p></div>
 <div id="toast"></div>
-<div id="gate"><h2>Visor<i>.</i></h2><p id="gmsg">Cargando tu cuenta…</p><button class="btn on" id="gg" style="display:none">Entrar con Google</button><a href="../" style="color:var(--m);font-size:13px">Ir al Hub</a></div>
+<div id="gate"><h2>Visor</h2><p id="gmsg">Cargando tu cuenta…</p><button class="btn on" id="gg" style="display:none">Entrar con Google</button><a href="../" style="color:var(--m);font-size:13px">Ir al Hub</a></div>
 <div id="app">
  <div id="stage">
   <div id="frame"><video id="vid" playsinline muted autoplay></video><div id="grid"></div><div id="cross"></div><div id="fl"></div></div>
@@ -75,9 +75,9 @@ small{color:var(--m);font-size:12px;line-height:1.4;display:block}
   <div id="sheet">
    <div class="tabs"><button class="btn on" id="t1">Escenas</button><button class="btn" id="t2">Ajustes</button></div>
    <div class="pane on" id="p1">
-    <div class="pr"><select id="proj"></select><button class="btn mini" id="pn">+ Proyecto</button></div>
-    <div class="pr"><input id="sn" type="text" placeholder="Nombre de la escena (ej. Esc. 3 · plano general)" style="flex:1;background:var(--g);color:var(--h);border:1px solid #334155;border-radius:10px;padding:10px;font:500 14px 'IBM Plex Sans',sans-serif"><button class="btn mini on" id="ss">Guardar</button></div>
-    <div id="scl"></div>
+    <div class="pr"><select id="proj" aria-label="Proyecto"></select><button class="btn mini" id="pn">+ Proyecto</button></div>
+    <div class="pr"><input id="sn" type="text" placeholder="Nombre de la escena (ej. Esc. 3 · plano general)" style="flex:1;background:var(--g);color:var(--h);border:1px solid #3c434c;border-radius:5px;padding:10px;font:500 14px 'IBM Plex Sans',sans-serif"><button class="btn mini on" id="ss">Guardar</button></div>
+    <label id="spw" style="display:none;gap:8px;align-items:center;margin-bottom:10px"><input type="checkbox" id="sp" checked style="width:18px;height:18px;accent-color:var(--r)">Agregarla también en Planos, con la foto</label><div id="scl"></div>
     <div class="pr" style="margin-top:6px"><button class="btn mini" id="pr1">Renombrar proyecto</button><button class="btn mini" id="pr2">Borrar proyecto</button></div>
     <small id="cmsg"></small>
    </div>
@@ -89,12 +89,12 @@ small{color:var(--m);font-size:12px;line-height:1.4;display:block}
    <div class="row" id="cr" style="display:none"><div><label>Focal (mm)</label><input type="number" id="cf" min="4" max="1200" step="1"></div><div><label>Reductor (×)</label><input type="number" id="cb" min="0.4" max="1" step="0.01"></div></div>
    <div class="row"><div><label>Marco</label><select id="fr"></select></div><div><label>Cámara del iPhone</label><select id="src"><option value="auto">Automática (mejor calidad)</option><option value="main">Principal</option><option value="ultra">Ultra gran angular</option></select></div></div>
    <div class="sw"><button class="btn" id="bg">Cuadrícula</button><button class="btn" id="bc">Cruz</button><button class="btn" id="bi">Datos en foto</button></div>
-   <div class="row"><div><label>FOV principal (°)</label><input type="number" id="cal1" step="0.5"></div><div><label>FOV ultra (°)</label><input type="number" id="cal2" step="0.5"></div></div>
+   <div class="row"><div><label>FOV principal (°)</label><input type="number" id="cal1" aria-label="Ángulo medido, cámara principal" step="0.5"></div><div><label>FOV ultra (°)</label><input type="number" id="cal2" aria-label="Ángulo medido, ultra gran angular" step="0.5"></div></div>
    <small>Los FOV del iPhone son aproximados. Si el recorte no coincide con tu cámara real, ajústalos aquí. Las medidas de sensores marcadas con ≈ son aproximadas.</small>
    </div>
   </div>
  </div>
- <div id="rail"><div><a class="btn" id="bh" href="../">← Hub</a><h1 style="margin-top:8px">Visor<i>.</i></h1></div><div style="display:flex;flex-direction:column;gap:6px"><button class="btn" id="bq">Escenas</button><button class="btn" id="bs">Ajustes</button><button class="btn" id="bf">Pantalla completa</button></div><button id="shot" aria-label="Foto"></button></div>
+ <div id="rail"><div><a class="btn" id="bh" href="../">‹ Hub</a><h1 style="margin-top:8px">Visor<i>.</i></h1></div><div style="display:flex;flex-direction:column;gap:6px"><button class="btn" id="bq">Escenas</button><button class="btn" id="bs">Ajustes</button><button class="btn" id="bf">Pantalla completa</button></div><button id="shot" aria-label="Foto"></button></div>
 </div>
 <script>
 // ===== Datos =====
@@ -238,9 +238,9 @@ async function shot(){
  cv.width=Math.round(g.fw*k);cv.height=Math.round(g.fh*k);var x=cv.getContext('2d');
  x.fillStyle='#000';x.fillRect(0,0,cv.width,cv.height);
  x.drawImage(vid,(g.fw-g.dw)/2*k,(g.fh-g.dh)/2*k,g.dw*k,g.dh*k);
- if(g.fl){var lw=g.fl.lw*k,lh=g.fl.lh*k,lx=(cv.width-lw)/2,ly=(cv.height-lh)/2;x.fillStyle='rgba(0,0,0,.6)';x.fillRect(0,0,cv.width,ly);x.fillRect(0,ly+lh,cv.width,cv.height-ly-lh);x.fillRect(0,ly,lx,lh);x.fillRect(lx+lw,ly,cv.width-lx-lw,lh);x.strokeStyle='#f59e0b';x.lineWidth=3;x.strokeRect(lx,ly,lw,lh)}
+ if(g.fl){var lw=g.fl.lw*k,lh=g.fl.lh*k,lx=(cv.width-lw)/2,ly=(cv.height-lh)/2;x.fillStyle='rgba(0,0,0,.6)';x.fillRect(0,0,cv.width,ly);x.fillRect(0,ly+lh,cv.width,cv.height-ly-lh);x.fillRect(0,ly,lx,lh);x.fillRect(lx+lw,ly,cv.width-lx-lw,lh);x.strokeStyle='#f5a524';x.lineWidth=3;x.strokeRect(lx,ly,lw,lh)}
  if(S.info){var R=g.R;var t=cam().n+' · '+R.mode+'  |  '+fmt(R.f)+'mm'+(R.r!==1?' ×'+fmt(R.r,2)+'='+fmt(R.fe)+'mm':'')+(R.apE?'  '+(R.isT?'T':'f/')+fmt(R.apE):'')+'  |  '+fmt(R.hf)+'° H  eq.FF '+fmt(R.eq,0)+'mm';
-  var fs=Math.round(cv.width/62);x.font='500 '+fs+'px sans-serif';var pad=fs*.7,bh=fs+pad*2;x.fillStyle='rgba(15,23,42,.85)';x.fillRect(0,cv.height-bh,cv.width,bh);x.fillStyle='#e2e8f0';x.fillText(t,pad*1.4,cv.height-pad-fs*.18)}
+  var fs=Math.round(cv.width/62);x.font='500 '+fs+'px sans-serif';var pad=fs*.7,bh=fs+pad*2;x.fillStyle='rgba(14,16,19,.85)';x.fillRect(0,cv.height-bh,cv.width,bh);x.fillStyle='#ecebe6';x.fillText(t,pad*1.4,cv.height-pad-fs*.18)}
  cv.toBlob(async function(b){var f=new File([b],'visor_'+Date.now()+'.jpg',{type:'image/jpeg'});
   try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e&&e.name==='AbortError')return}
   var u=URL.createObjectURL(b);var a=document.createElement('a');a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000)},'image/jpeg',.92)}
@@ -293,14 +293,14 @@ async function boot(){
  await start('main');await listDevs();layout()}
 
 // ===== Cuenta + proyectos (Firebase, mismo login del Hub) =====
-var CL=null,P={list:[],cur:null},U=null;
-var thumb=function(){try{if(!vid.videoWidth||!G.fw)return '';var c=document.createElement('canvas'),k=160/G.fw;c.width=160;c.height=Math.round(G.fh*k);var x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,c.width,c.height);x.drawImage(vid,(G.fw-G.dw)/2*k,(G.fh-G.dh)/2*k,G.dw*k,G.dh*k);return c.toDataURL('image/jpeg',.55)}catch(e){return ''}};
+var CL=null,P={list:[],cur:null,ro:[]},PU=null,U=null;
+var thumb=function(W){W=W||160;try{if(!vid.videoWidth||!G.fw)return '';var c=document.createElement('canvas'),k=W/G.fw;c.width=W;c.height=Math.round(G.fh*k);var x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,c.width,c.height);x.drawImage(vid,(G.fw-G.dw)/2*k,(G.fh-G.dh)/2*k,G.dw*k,G.dh*k);return c.toDataURL('image/jpeg',.55)}catch(e){return ''}};
 var curP=function(){return P.list.filter(function(p){return p.id===P.cur})[0]};
 function cmsg(t){$('cmsg').textContent=t||''}
-async function persist(p){p.updated=Date.now();try{await CL.put(p.id,{name:p.name,items:p.items,updated:p.updated});cmsg('Guardado en tu cuenta ('+U.email+').')}catch(e){cmsg('No se pudo guardar. Revisa que las reglas de Firebase incluyan «visor».')}}
+async function persist(p){p.updated=Date.now();try{await CL.put(p.id,{name:p.name,items:p.items,rodaje:p.rodaje||'',updated:p.updated});cmsg('Guardado en tu cuenta ('+U.email+').')}catch(e){cmsg('No se pudo guardar. Revisa que las reglas de Firebase incluyan «visor».')}}
 function renderP(){
- fill($('proj'),P.list.map(function(p){return[p.id,p.name]}),P.cur||'');
- if(!P.list.length){$('proj').innerHTML='<option>(sin proyectos)</option>'}
+ fill($('proj'),P.list.map(function(p){return[p.id,p.name]}).concat(P.ro.filter(function(x){return!P.list.some(function(p){return p.rodaje===x.id})}).map(function(x){return['r:'+x.id,'Rodaje: '+x.nombre]})),P.cur||'');if(!P.cur&&$('proj').options.length)$('proj').insertAdjacentHTML('afterbegin','<option value="" selected>Elige un proyecto</option>');$('spw').style.display=curP()&&curP().rodaje?'flex':'none';
+ if(!P.list.length&&!P.ro.length){$('proj').innerHTML='<option>(sin proyectos)</option>'}
  var p=curP(),h='';
  if(!p){h='<small>Crea un proyecto (ej. el nombre del rodaje) y guarda en él las escenas con sus lentes.</small>'}
  else if(!p.items.length){h='<small>Este proyecto no tiene escenas. Ajusta cámara, lente y marco, y toca «Guardar».</small>'}
@@ -314,14 +314,17 @@ $('scl').onclick=async function(e){var d=e.target.getAttribute&&e.target.getAttr
  var row=e.target.closest&&e.target.closest('.scn');if(!row)return;var it=p.items[+row.getAttribute('data-i')];if(!it)return;
  ['cam','mode','boost','bc','lens','zf','cf','fr','src'].forEach(function(k){if(it[k]!==undefined)S[k]=it[k]});
  build();refreshUI();upd();$('sheet').classList.remove('open');$('bs').classList.remove('on');$('bq').classList.remove('on');$('sn').value=it.name};
-$('proj').onchange=function(){P.cur=this.value;try{localStorage.setItem('visor_proj',P.cur)}catch(e){}renderP()};
+$('proj').onchange=async function(){var v=this.value;if(v.indexOf('r:')===0){await delRodaje(v.slice(2));return}P.cur=v;try{localStorage.setItem('visor_proj',P.cur)}catch(e){}renderP()};
+async function delRodaje(id){var x=P.ro.filter(function(q){return q.id===id})[0];if(!x)return;var p={id:'p'+Date.now().toString(36),name:x.nombre,rodaje:id,items:[],updated:Date.now()};P.list.unshift(p);P.cur=p.id;try{localStorage.setItem('visor_proj',P.cur)}catch(e){}renderP();await persist(p)}
+async function enlaza(){try{PU=await import('https://lopsar.github.io/LOPsarHub/kit/puente.js');P.ro=await PU.rodajes();var a=await PU.activo(),q=a&&P.list.filter(function(p){return p.rodaje===a.id})[0];if(q)P.cur=q.id;renderP()}catch(e){}}
 $('pn').onclick=async function(){var n=prompt('Nombre del proyecto');if(!n||!n.trim())return;var p={id:'p'+Date.now().toString(36),name:n.trim().slice(0,60),items:[],updated:Date.now()};P.list.unshift(p);P.cur=p.id;renderP();await persist(p)};
 $('pr1').onclick=async function(){var p=curP();if(!p)return;var n=prompt('Nuevo nombre',p.name);if(!n||!n.trim())return;p.name=n.trim().slice(0,60);renderP();await persist(p)};
 $('pr2').onclick=async function(){var p=curP();if(!p)return;if(!confirm('¿Borrar el proyecto «'+p.name+'» con todas sus escenas?'))return;try{await CL.del(p.id)}catch(e){cmsg('No se pudo borrar.');return}P.list=P.list.filter(function(x){return x.id!==p.id});P.cur=P.list[0]?P.list[0].id:null;renderP()};
 $('ss').onclick=async function(){var p=curP();if(!p){cmsg('Primero crea un proyecto.');return}
  var n=$('sn').value.trim()||('Escena '+(p.items.length+1));
  var it={name:n.slice(0,60),cam:S.cam,mode:S.mode,boost:S.boost,bc:S.bc,lens:S.lens,zf:S.zf,cf:S.cf,fr:S.fr,src:S.src,thumb:thumb()};
- p.items.push(it);$('sn').value='';renderP();await persist(p)};
+ p.items.push(it);$('sn').value='';renderP();await persist(p);
+ if(p.rodaje&&PU&&$('sp').checked){try{var l=lens(),f=l.custom?S.cf:l.z?S.zf:l.f,id=vid.videoWidth?await PU.foto(thumb(1280),p.rodaje):'';await PU.guardar('planos',{rodaje:p.rodaje,esc:'',num:String(p.items.length),desc:it.name,lente:f+' mm',mov:'Fijo',min:15,foto:id||''});cmsg('Guardada aquí y en Planos.')}catch(e){cmsg('Guardada aquí. No se pudo enviar a Planos.')}}};
 
 (async function(){
  var m=$('gmsg'),gg=$('gg');
@@ -329,13 +332,13 @@ $('ss').onclick=async function(){var p=curP();if(!p){cmsg('Primero crea un proye
   var A=await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js"),B=await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js"),F=await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js");
   var app=A.initializeApp({apiKey:"AIzaSyArE42nx13HuxiIbBYJRf-Mwu_8jxnlnl4",authDomain:"inventario-tai.firebaseapp.com",projectId:"inventario-tai",appId:"1:304149994706:web:85e6535d499cf1c038e10b"}),auth=B.getAuth(app),db=F.getFirestore(app);
   var col=function(){return F.collection(db,'users',auth.currentUser.uid,'visor')};
-  CL={async list(){var q=await F.getDocs(F.query(col(),F.orderBy('updated','desc'),F.limit(100)));return q.docs.map(function(d){var v=d.data();return{id:d.id,name:v.name||'Proyecto',items:v.items||[],updated:v.updated||0}})},
+  CL={async list(){var q=await F.getDocs(F.query(col(),F.orderBy('updated','desc'),F.limit(100)));return q.docs.map(function(d){var v=d.data();return{id:d.id,rodaje:v.rodaje||'',name:v.name||'Proyecto',items:v.items||[],updated:v.updated||0}})},
    put:function(id,rec){return F.setDoc(F.doc(col(),id),rec)},del:function(id){return F.deleteDoc(F.doc(col(),id))}};
   gg.onclick=function(){var pr=new B.GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});B.signInWithPopup(auth,pr).catch(function(e){if(e&&(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment'))B.signInWithRedirect(auth,pr);else m.textContent='No se pudo entrar. Prueba desde el Hub.'})};
   B.onAuthStateChanged(auth,async function(u){
    if(!u){U=null;$('gate').style.display='flex';m.textContent='Entra con tu cuenta del Hub para usar el visor y guardar tus proyectos.';gg.style.display='';return}
    U={uid:u.uid,email:u.email};$('gate').style.display='none';
-   try{P.list=await CL.list();var sp=localStorage.getItem('visor_proj');P.cur=(P.list.filter(function(p){return p.id===sp})[0]||P.list[0]||{}).id||null;renderP()}catch(e){cmsg('No pude leer tus proyectos. Revisa las reglas de Firebase («visor»).');renderP()}
+   try{P.list=await CL.list();var sp=localStorage.getItem('visor_proj');P.cur=(P.list.filter(function(p){return p.id===sp})[0]||P.list[0]||{}).id||null;renderP();enlaza()}catch(e){cmsg('No pude leer tus proyectos. Revisa las reglas de Firebase («visor»).');renderP()}
    boot()});
  }catch(e){m.textContent='No pude conectar con Firebase. Revisa tu conexión.'}
 })();

@@ -3,61 +3,48 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cotizador · Tai Montero</title>
+<title>Cotizador · LOPsar</title><meta name="theme-color" content="#0e1013">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
-/* VOICE: sobrio y de oficio, como la mesa de producción de un rodaje
-   IDEA: la hoja de producción: líneas de presupuesto con una luz de REC que avisa si el precio no da
-   PICTURE: el total grande y el semáforo de rentabilidad junto al desglose, siempre a la vista
-   COLOUR and TYPE: carbón, blanco hueso y rojo REC; Instrument Serif + Inter Tight (mismo estilo del portafolio)
-   LAYOUT: formulario a la izquierda, resumen fijo a la derecha; una columna en el teléfono */
-:root{color-scheme:dark;--bg:#141414;--panel:#1E1E1D;--panel2:#262624;--ink:#EEEBE5;--soft:#B6B0A6;--line:#34332F;--rec:#E5533D;--ok:#7FB77E;--warn:#E3B04B}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Inter Tight',Arial,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:'Instrument Serif',Georgia,serif;font-weight:400;margin:0;line-height:1.05}
+:root{color-scheme:dark;--bg:#0e1013;--panel:#15181c;--panel2:#1d2126;--ink:#ecebe6;--soft:#9a9fa8;--line:#2b3037;--rec:#ea6a5a;--ok:#4fb286;--warn:#f5a524;--amber:#f5a524}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 'IBM Plex Sans',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:600;margin:0;line-height:1.05}
 button,input,select,textarea{font:inherit;color:inherit}
-input,select,textarea{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:44px;width:100%;font-size:16px}
+input,select,textarea{background:#0a0c0e;border:1px solid #3c434c;border-radius:4px;padding:8px 10px;min-height:42px;width:100%;font-size:16px}
 textarea{min-height:120px;resize:vertical}
-input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--rec);outline-offset:2px}
-.btn{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:transparent;cursor:pointer;font-weight:500}
-.btn.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.btn{min-height:44px;padding:0 18px;border-radius:4px;border:1px solid #3c434c;background:var(--panel2);cursor:pointer;font-weight:500}
+.btn.main{background:var(--amber);color:#1a1205;border-color:var(--amber);font-weight:600}.btn:hover{border-color:var(--soft)}a{color:var(--amber)}
 .btn.sm{min-height:36px;padding:0 12px;font-size:14px}
-.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+.wrap{max-width:1180px;margin:0 auto;padding-left:16px;padding-right:16px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <style>
-header{padding:28px 0 18px;border-bottom:1px solid var(--line)}
-.top{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap}
-.top h1{font-size:clamp(36px,6vw,52px)}
-.top h1 em{color:var(--soft)}
-.rec{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--soft);margin-bottom:10px}
-.rec i{width:9px;height:9px;border-radius:50%;background:var(--rec)}
-.tabs{display:flex;gap:6px;flex-wrap:wrap}
-.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#bar{position:sticky;top:0;z-index:9;background:var(--bg);border-bottom:1px solid var(--line);display:flex;align-items:stretch;min-height:52px;padding-top:env(safe-area-inset-top)}
+#bar>a{display:flex;align-items:center;gap:7px;min-width:44px;justify-content:center;padding:0 14px;color:var(--soft);text-decoration:none;border-right:1px solid var(--line);font-size:14px}
+#bar h1{display:flex;align-items:center;padding:0 14px;font-size:21px}
+.tabs{display:flex;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+.tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:0 14px;color:var(--soft);cursor:pointer;white-space:nowrap}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--amber)}
+@media(max-width:640px){#bar{flex-wrap:wrap}#bar h1{min-height:50px}.tabs{width:100%;border-top:1px solid var(--line)}.tabs button{flex:1;min-height:44px;padding:0 8px}}
 </style>
-<header class="wrap">
-  <div class="top">
-    <div><div class="rec"><i></i>Tai Montero · Producción audiovisual · <a href="../" style="color:inherit">← Hub</a></div><h1>Cotizador <em>de rodajes</em></h1></div>
-    <div class="tabs" role="tablist">
-      <button class="btn sm" role="tab" aria-selected="true" data-tab="cot">Cotización</button>
-      <button class="btn sm" role="tab" aria-selected="false" data-tab="hist">Historial</button>
-      <button class="btn sm" role="tab" aria-selected="false" data-tab="cond">Condiciones</button>
-    </div>
-  </div>
+<header id="bar"><a href="../">‹ Hub</a><h1>Cotizador</h1>
+ <div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-tab="cot">Cotización</button><button role="tab" aria-selected="false" data-tab="hist">Guardadas</button><button role="tab" aria-selected="false" data-tab="cond">Condiciones</button><button role="tab" aria-selected="false" data-tab="yo">Mis datos</button></div>
 </header>
 
 <style>
-main{padding:28px 0 64px}
+main{padding-top:22px;padding-bottom:64px}
 .grid{display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:980px){.grid{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}.side{position:sticky;top:16px;align-self:start}}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:20px}
 .card+.card{margin-top:16px}
-.card h2{font-size:28px;margin-bottom:12px}
-.row2{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.card h2{font-size:23px;margin-bottom:12px}
+.row2{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
 label{display:block;font-size:13px;color:var(--soft);margin-bottom:4px}
 .items{width:100%;border-collapse:collapse;display:block}
 .items tbody{display:block}
@@ -132,15 +119,15 @@ label{display:block;font-size:13px;color:var(--soft);margin-bottom:4px}
   </div>
 
 <style>
-.total{font-family:'Instrument Serif',Georgia,serif;font-size:clamp(52px,8vw,76px);line-height:1;margin:6px 0 4px;font-variant-numeric:tabular-nums}
+.total{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:600;font-size:clamp(46px,7vw,62px);line-height:1;margin:6px 0 4px;font-variant-numeric:tabular-nums}
 .sum{width:100%;border-collapse:collapse;font-size:15px}
 .sum td{padding:6px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
 .sum td:last-child{text-align:right;white-space:nowrap}
 .sum tr.cov td{color:var(--soft)}
-.light{display:flex;gap:10px;align-items:center;padding:12px 14px;border-radius:10px;background:var(--panel2);margin:14px 0}
+.light{display:flex;gap:10px;align-items:center;padding:12px 14px;border-radius:5px;background:var(--panel2);margin:14px 0}
 .light b{width:12px;height:12px;border-radius:50%;flex:none}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-.ai{white-space:pre-wrap;font-size:15px;color:var(--ink);background:var(--panel2);border-radius:10px;padding:14px;margin-top:12px}
+.ai{white-space:pre-wrap;font-size:15px;color:var(--ink);background:var(--panel2);border-radius:5px;padding:14px;margin-top:12px}
 .ai:empty{display:none}
 .msg{font-size:13px;color:var(--soft);margin-top:8px;min-height:18px}
 </style>
@@ -153,10 +140,10 @@ label{display:block;font-size:13px;color:var(--soft);margin-bottom:4px}
       <table class="sum"><tbody id="sRows"></tbody></table>
       <div class="acts">
         <button class="btn main" id="save">Guardar</button>
-        <button class="btn" id="dlQ">Descargar cotización</button>
-        <button class="btn" id="dlC">Descargar contrato</button>
+        <button class="btn" id="dlQ">Cotización en PDF</button>
+        <button class="btn" id="dlC">Contrato en PDF</button>
         <button class="btn" id="copy">Copiar mensaje</button>
-        <button class="btn" id="ask">Revisar con Claude</button>
+        <button class="btn" id="ok">La aprobaron: crear rodaje y cobro</button><button class="btn" id="ask">Pedir revisión a Claude</button>
         <button class="btn" id="new">Nueva</button>
       </div>
       <div class="msg" id="msg" role="status"></div>
@@ -167,8 +154,8 @@ label{display:block;font-size:13px;color:var(--soft);margin-bottom:4px}
 
 <style>
 .hist{display:grid;gap:12px}
-.hrow{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
-.hrow h3{font-size:24px}
+.hrow{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:14px 16px}
+.hrow h3{font-size:20px}
 .hrow .t{font-variant-numeric:tabular-nums;font-weight:600}
 </style>
 <section id="tab-hist" hidden>
@@ -183,8 +170,8 @@ label{display:block;font-size:13px;color:var(--soft);margin-bottom:4px}
     <textarea id="conds" style="min-height:320px;margin-top:10px"></textarea>
   </div>
   <div class="card">
-    <h2>Claude fuera de claude.ai</h2>
-    <p class="hint">Cuando la app está en tu hub de GitHub, "Revisar con Claude" abre claude.ai con la cotización ya escrita, usando tu propia cuenta. Si tenés una clave de la API de Anthropic, pegala aquí para que responda dentro de la app: se guarda solo en este navegador y cada consulta se cobra a esa clave.</p>
+    <h2>Revisión con Claude</h2>
+    <p class="hint">«Pedir revisión a Claude» abre claude.ai con la cotización ya escrita, usando tu propia cuenta. Si tienes una clave de la API de Anthropic, pégala aquí para que responda dentro de la app: se guarda solo en este navegador y cada consulta se cobra a esa clave.</p>
     <div class="row2" style="margin-top:10px">
       <div><label for="apikey">Clave de API (opcional)</label><input id="apikey" type="password" autocomplete="off" placeholder="sk-ant-..."></div>
       <div style="display:flex;gap:8px;align-items:end"><button class="btn sm" id="keySave">Guardar clave</button><button class="btn sm" id="keyDel">Borrar</button></div>
@@ -192,19 +179,38 @@ label{display:block;font-size:13px;color:var(--soft);margin-bottom:4px}
     <p class="msg" id="keyMsg"></p>
   </div>
 </section>
+
+<section id="tab-yo" hidden>
+  <div class="card"><h2>Mis datos</h2><p class="hint" style="margin:0 0 12px">Salen en el encabezado de la cotización y del contrato.</p>
+    <div class="row2">
+      <div><label for="y_nombre">Nombre o empresa</label><input id="y_nombre"></div>
+      <div><label for="y_oficio">Qué haces</label><input id="y_oficio" placeholder="Dirección de fotografía"></div>
+      <div><label for="y_legal">Nombre legal para el contrato</label><input id="y_legal"></div>
+      <div><label for="y_tel">Teléfono</label><input id="y_tel" type="tel"></div>
+      <div><label for="y_correo">Correo</label><input id="y_correo" type="email"></div>
+      <div><label for="y_mon">Moneda</label><select id="y_mon"><option value="CRC">Colones ₡</option><option value="USD">Dólares US$</option><option value="EUR">Euros €</option><option value="MXN">Pesos mexicanos MX$</option></select></div>
+      <div><label for="y_rate">Mi tarifa por día</label><input id="y_rate" type="number"></div>
+      <div><label for="y_medio">Cómo recibes el pago</label><input id="y_medio" placeholder="SINPE Móvil o transferencia"></div>
+    </div></div>
+  <div class="card"><h2>Mis precios rápidos</h2><p class="hint" style="margin:0 0 10px">Uno por línea: concepto | precio | trabajo, personal, externo o viáticos.</p><label for="y_pre">Precios</label><textarea id="y_pre" style="min-height:230px"></textarea>
+    <div class="acts"><button class="btn main" id="y_save">Guardar mis datos</button></div><p class="msg" id="y_msg" role="status"></p></div>
+</section>
 </main>
 
 <script>
 {
 const $=id=>document.getElementById(id);
-const crc=n=>(n<0?'−':'')+'₡'+String(Math.round(Math.abs(n))).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+const SIM={CRC:'₡',USD:'US$',EUR:'€',MXN:'MX$'};const crc=n=>(n<0?'−':'')+(SIM[S.mon||PF.mon]||'₡')+String(Math.round(Math.abs(n))).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const KINDS={t:'Trabajo',e:'Personal',v:'Viáticos'};
-const PRESETS=[['Rodaje día completo (8 h)',75000,'t'],['Rodaje hasta 4 h',69500,'t'],['Rodaje + edición (día)',100000,'t'],['Traslado y montaje',24500,'t'],['Postproducción técnica',10000,'t'],['Edición completa',45000,'t'],['Asistente · Sofi (día)',15500,'e'],['Runner y transporte · Ale (día)',15000,'e'],['Taxi con el equipo',10000,'v']];
+const KINDS={t:'Trabajo',e:'Personal',x:'Externo',v:'Viáticos'};
+const TAI=['taitutorial@gmail.com','taimonterocr@gmail.com'];
+const PF0={nombre:'',oficio:'',legal:'',tel:'',correo:'',mon:'CRC',rate:75000,medio:'SINPE Móvil o transferencia',pre:'Rodaje día completo (8 h) | 75000 | trabajo\nRodaje hasta 4 h | 69500 | trabajo\nRodaje + edición (día) | 100000 | trabajo\nTraslado y montaje | 24500 | trabajo\nPostproducción técnica | 10000 | trabajo\nEdición completa | 45000 | trabajo\nAsistente (día) | 15500 | personal\nRunner y transporte (día) | 15000 | externo\nTaxi con el equipo | 10000 | viáticos'};
+let PF={...PF0};try{PF={...PF0,...JSON.parse(localStorage.getItem('cotizador_yo')||'{}')}}catch(e){}
+const presets=()=>PF.pre.split('\n').map(l=>l.split('|').map(x=>x.trim())).filter(p=>p[0]).map(p=>[p[0],+(p[1]||'').replace(/[^\d.]/g,'')||0,({p:'e',e:'x',v:'v'})[(p[2]||'t')[0].toLowerCase()]||'t']);
 const COND=['La cotización se acepta por escrito (correo o WhatsApp). La fecha queda reservada desde esa confirmación.','Incluye solo lo detallado. Cualquier trabajo adicional se cotiza aparte antes de hacerse.','Jornada de hasta 4 horas por rodaje, contadas desde la llegada del equipo. Hora extra: ₡15.000.','Hasta 8 personas por rodaje. Persona adicional: ₡5.000. El cliente coordina participantes y acceso a las locaciones.','Edición: 2 rondas de cambios incluidas; rondas adicionales ₡10.000. Observaciones en 48 horas o la entrega se corre.','Reprogramación sin costo con 48 horas de aviso. Cancelación con menos de 48 horas: ₡15.000.','Material en bruto disponible para descarga durante 2 semanas después de la entrega.','Música libre de derechos; canciones elegidas por el cliente quedan bajo su responsabilidad.','El material es para uso personal del cliente. El realizador puede usar el material en su portafolio profesional.'];
 const today=()=>{const d=new Date();return d.toLocaleDateString('es-CR',{day:'numeric',month:'long',year:'numeric'})};
-const blank=()=>({id:null,cli:'',pro:'',num:'COT-'+new Date().getFullYear()+'-',fec:today(),des:'',dis:0,npg:'2',pg1:'a más tardar 5 días después de la última grabación',pg2:'',crew:2,days:1,wear:10000,rate:75000,conds:COND.join('\n'),rows:[]});
-let S=blank();
+const blank=()=>({id:null,cli:'',pro:'',num:'COT-'+new Date().getFullYear()+'-',fec:today(),des:'',dis:0,npg:'2',pg1:'a más tardar 5 días después de la última grabación',pg2:'',crew:2,days:1,wear:10000,rate:PF.rate,mon:PF.mon,conds:COND.join('\n'),rows:[]});
+let S={rows:[]};S=blank();
 const F=['cli','pro','num','fec','des','dis','npg','pg1','pg2','crew','days','wear','rate','conds'];
 const fill=()=>{F.forEach(k=>$(k).value=S[k]??'');drawRows();calc()};
 const read=()=>{F.forEach(k=>{const v=$(k).value;S[k]=$(k).type==='number'?(+v||0):v})};
@@ -216,13 +222,13 @@ const drawRows=()=>{$('rows').innerHTML=S.rows.map((r,i)=>`<tr data-i="${i}">
  <td><select aria-label="Tipo" data-f="k">${Object.entries(KINDS).map(([k,v])=>`<option value="${k}"${r.k===k?' selected':''}>${v}</option>`).join('')}</select></td>
  <td><label class="cub"><input type="checkbox" data-f="cov"${r.cov?' checked':''}>Lo cubre el cliente</label></td>
  <td class="s">${crc(r.q*r.p)}</td><td class="x"><button class="btn sm" data-del aria-label="Quitar línea">×</button></td></tr>`).join('')};
-$('presets').innerHTML=PRESETS.map((p,i)=>`<button class="btn sm" data-pre="${i}">+ ${esc(p[0])}</button>`).join('')+'<button class="btn sm" data-pre="x">+ Línea vacía</button>';
+const drawPre=()=>{$('presets').innerHTML=presets().map((p,i)=>`<button class="btn sm" data-pre="${i}">+ ${esc(p[0])}</button>`).join('')+'<button class="btn sm" data-pre="x">+ Línea vacía</button>'};drawPre();
 
 const totals=()=>{
  const paid=S.rows.filter(r=>!r.cov), cov=S.rows.filter(r=>r.cov);
  const sub=paid.reduce((a,r)=>a+r.q*r.p,0), total=Math.max(0,sub-(+S.dis||0));
  const costs=paid.filter(r=>r.k==='v').reduce((a,r)=>a+r.q*r.p,0)+(+S.wear||0)*(+S.days||0);
- const ext=paid.filter(r=>/ale|runner/i.test(r.c)&&r.k==='e').reduce((a,r)=>a+r.q*r.p,0);
+ const ext=paid.filter(r=>r.k==='x'||(r.k==='e'&&/\bale\b|runner/i.test(r.c))).reduce((a,r)=>a+r.q*r.p,0);
  const net=total-costs-ext, perDay=(S.crew>0&&S.days>0)?net/(S.crew*S.days):0;
  return {paid,cov,sub,total,net,perDay,pays:S.npg==='2'?[total/2,total/2]:[total]};
 };
@@ -231,9 +237,9 @@ const calc=()=>{
  $('sTitle').textContent=(S.cli||'Cliente')+' · '+(S.pro||'Proyecto');
  $('sTotal').textContent=crc(T.total);
  $('sPay').textContent=T.pays.length===2?`Dos pagos de ${crc(T.pays[0])}`:'Un solo pago';
- if(!T.total){$('sLight').querySelector('b').style.background='var(--soft)';$('sLight').querySelector('span').textContent='Agregá líneas al desglose para ver si el precio da.';$('sRows').innerHTML='';return}
+ if(!T.total){$('sLight').querySelector('b').style.background='var(--soft)';$('sLight').querySelector('span').textContent='Agrega líneas al desglose para ver si el precio alcanza.';$('sRows').innerHTML='';return}
  const pct=S.rate?T.perDay/S.rate:0;
- const [col,txt]=pct>=.8?['var(--ok)','Rentable']:pct>=.45?['var(--warn)','Precio de amistad']:['var(--rec)','No da'];
+ const [col,txt]=pct>=.8?['var(--ok)','Rentable']:pct>=.45?['var(--warn)','Precio de amistad']:['var(--rec)','No alcanza'];
  $('sLight').querySelector('b').style.background=col;
  $('sLight').querySelector('span').textContent=`${txt}: ${crc(T.perDay)} por persona por día (${Math.round(pct*100)} % de tu tarifa)`;
  $('sRows').innerHTML=T.paid.map(r=>`<tr><td>${esc(r.c)}</td><td>${crc(r.q*r.p)}</td></tr>`).join('')+(S.dis?`<tr><td>Descuento</td><td>−${crc(S.dis)}</td></tr>`:'')+T.cov.map(r=>`<tr class="cov"><td>${esc(r.c)}</td><td>Lo cubre el cliente</td></tr>`).join('');
@@ -247,20 +253,20 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',e=>{if(e.target.closest('#rows')){const tr=e.target.closest('tr');const r=S.rows[+tr.dataset.i];const f=e.target.dataset.f;if(f==='cov')r.cov=e.target.checked;if(f==='k')r.k=e.target.value;calc()}});
 document.addEventListener('click',e=>{
  const d=e.target.closest('[data-del]');if(d){S.rows.splice(+d.closest('tr').dataset.i,1);drawRows();calc();return}
- const p=e.target.closest('[data-pre]');if(p){const v=p.dataset.pre;S.rows.push(v==='x'?{c:'',q:1,p:0,k:'t',cov:false}:{c:PRESETS[v][0],q:1,p:PRESETS[v][1],k:PRESETS[v][2],cov:false});drawRows();calc();return}
+ const p=e.target.closest('[data-pre]');if(p){const v=p.dataset.pre;S.rows.push(v==='x'?{c:'',q:1,p:0,k:'t',cov:false}:{c:presets()[v][0],q:1,p:presets()[v][1],k:presets()[v][2],cov:false});drawRows();calc();return}
  const c=e.target.closest('[data-calc]');if(c){const t=c.dataset.calc,v=id=>+$(id).value||0;
   if(t==='bus')S.rows.push({c:`Pasajes de bus (${v('bn')} personas, ${v('bt')} tramos)`,q:1,p:v('bp')*v('bn')*v('bt'),k:'v',cov:false});
   if(t==='gas')S.rows.push({c:`Gasolina (unos ${v('gk')} km)`,q:1,p:Math.round(v('gk')/(v('gr')||1)*v('gp')),k:'v',cov:false});
   if(t==='food')S.rows.push({c:`Alimentación (${v('fp')} personas, ${v('fd')} días)`,q:1,p:v('fp')*v('fd')*v('fm'),k:'v',cov:false});
   drawRows();calc();return}
- const tb=e.target.closest('[data-tab]');if(tb){document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b===tb));['cot','hist','cond'].forEach(k=>$('tab-'+k).hidden=k!==tb.dataset.tab)}
+ const tb=e.target.closest('[data-tab]');if(tb){document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b===tb));scrollTo(0,0);['cot','hist','cond','yo'].forEach(k=>$('tab-'+k).hidden=k!==tb.dataset.tab)}
 });
 const say=t=>{$('msg').textContent=t};
 
 /* Documentos */
 const docCss=`body{font-family:Inter,Helvetica,Arial,sans-serif;color:#1c1c1c;max-width:760px;margin:40px auto;padding:0 28px;font-size:14px;line-height:1.5}header{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #1c1c1c;padding-bottom:12px}.n{font-size:26px;font-weight:700}.r{color:#666;font-size:12px}h2{font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:#888;margin:22px 0 8px}table{width:100%;border-collapse:collapse}td{padding:7px 0;border-bottom:1px solid #e4e4e4}td:last-child{text-align:right;white-space:nowrap}.tot{display:flex;justify-content:space-between;background:#1c1c1c;color:#fff;padding:10px 14px;margin-top:8px;font-size:18px;font-weight:700}ol li{margin-bottom:6px}.sg{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:48px}.sg div{border-top:1px solid #1c1c1c;padding-top:6px}@media print{body{margin:0 auto}}`;
-const head=(t)=>`<header><div><div class="n">Tai Montero</div><div class="r">Producción audiovisual · Dirección · Fotografía · Edición</div></div><div style="text-align:right"><b style="letter-spacing:2px">${t}</b><div class="r">${esc(S.num)}</div><div class="r">+506 8677 7591 · taitutorial@gmail.com</div></div></header>`;
-const payTxt=T=>T.pays.length===2?`Dos pagos de ${crc(T.pays[0])}: el primero ${esc(S.pg1)} y el segundo ${esc(S.pg2)}, por SINPE Móvil o transferencia.`:`Un solo pago de ${crc(T.total)}, ${esc(S.pg1)}, por SINPE Móvil o transferencia.`;
+const head=(t)=>`<header><div><div class="n">${esc(PF.nombre)}</div><div class="r">${esc(PF.oficio)}</div></div><div style="text-align:right"><b style="letter-spacing:2px">${t}</b><div class="r">${esc(S.num)}</div><div class="r">${esc([PF.tel,PF.correo].filter(Boolean).join(' · '))}</div></div></header>`;
+const payTxt=T=>T.pays.length===2?`Dos pagos de ${crc(T.pays[0])}: el primero ${esc(S.pg1)} y el segundo ${esc(S.pg2)}, por ${esc(PF.medio)}.`:`Un solo pago de ${crc(T.total)}, ${esc(S.pg1)}, por ${esc(PF.medio)}.`;
 const quoteHtml=()=>{const T=totals();return `<!doctype html><html lang="es"><meta charset="utf-8"><title>Cotización ${esc(S.num)}</title><style>${docCss}</style>${head('COTIZACIÓN')}
 <p><b>Cliente:</b> ${esc(S.cli)} · <b>Fecha:</b> ${esc(S.fec)} · <b>Vigencia:</b> 15 días</p><h2>Proyecto</h2><p><b>${esc(S.pro)}</b> — ${esc(S.des)}</p>
 <h2>Desglose</h2><table>${T.paid.map(r=>`<tr><td>${esc(r.c)}${r.q!==1?` × ${r.q}`:''}</td><td>${crc(r.q*r.p)}</td></tr>`).join('')}${S.dis?`<tr><td>Descuento</td><td>−${crc(S.dis)}</td></tr>`:''}</table>
@@ -269,25 +275,30 @@ ${T.cov.length?`<h2>A cargo del cliente</h2><p>${T.cov.map(r=>esc(r.c)).join(' �
 <h2>Forma de pago</h2><p>${payTxt(T)} Montos finales, sin impuestos adicionales.</p>
 <h2>Condiciones</h2><ol>${S.conds.split('\n').filter(Boolean).map(c=>`<li>${esc(c)}</li>`).join('')}</ol></html>`};
 const contractHtml=()=>{const T=totals();return `<!doctype html><html lang="es"><meta charset="utf-8"><title>Contrato ${esc(S.num)}</title><style>${docCss}</style>${head('CONTRATO')}
-<h2>Partes</h2><p><b>El realizador:</b> Tai Montero Arrieta, cédula ____________, teléfono +506 8677 7591.<br><b>El cliente:</b> ${esc(S.cli)}, cédula ____________, teléfono ____________.</p>
+<h2>Partes</h2><p><b>El realizador:</b> ${esc(PF.legal||PF.nombre)}, cédula ____________, teléfono ${esc(PF.tel)}.<br><b>El cliente:</b> ${esc(S.cli)}, cédula ____________, teléfono ____________.</p>
 <h2>Objeto</h2><p>${esc(S.pro)}. ${esc(S.des)} Según la cotización ${esc(S.num)}.</p>
 <h2>Monto y pago</h2><p>Monto total acordado: <b>${crc(T.total)}</b>. ${payTxt(T)}</p>${T.cov.length?`<p>El cliente cubre: ${T.cov.map(r=>esc(r.c)).join(', ')}.</p>`:''}
 <p>Fecha(s) de grabación: ______________________________</p>
 <h2>Cláusulas</h2><ol><li>El realizador se presenta con el equipo acordado en las fechas pactadas y entrega el material en el plazo acordado.</li><li>El cliente coordina a los participantes, el acceso a las locaciones y lo que asumió cubrir.</li>${S.conds.split('\n').filter(Boolean).map(c=>`<li>${esc(c)}</li>`).join('')}</ol>
-<div class="sg"><div>Tai Montero Arrieta<br><small>Realizador · fecha</small></div><div>${esc(S.cli)}<br><small>Cliente · fecha</small></div></div></html>`};
+<div class="sg"><div>${esc(PF.legal||PF.nombre)}<br><small>Realizador · fecha</small></div><div>${esc(S.cli)}<br><small>Cliente · fecha</small></div></div></html>`};
 const fname=k=>`${k}_${(S.num||'cotizacion').replace(/[^A-Za-z0-9-]/g,'_')}.html`;
 let dl=null;
-const save=async(name,html)=>{const blob=new Blob([html],{type:'text/html'});if(!dl){try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();say('Listo. Abrilo y usá Imprimir → Guardar como PDF.')}catch(e){say('No se descargó.')}return}try{await dl.save({filename:name,data:blob});say('Listo. Abrilo y usá Imprimir → Guardar como PDF.')}catch(err){say('No se descargó.')}};
-$('dlQ').onclick=()=>save(fname('Cotizacion'),quoteHtml());
-$('dlC').onclick=()=>save(fname('Contrato'),contractHtml());
-$('copy').onclick=async()=>{const T=totals();const m=`¡Hola! Le paso la cotización de ${S.pro}: queda en ${crc(T.total)}${T.pays.length===2?`, en dos pagos de ${crc(T.pays[0])}`:''}.${T.cov.length?` De su parte iría: ${T.cov.map(r=>r.c).join(', ').toLowerCase()}.`:''} Cualquier duda me dice 😊`;try{await navigator.clipboard.writeText(m);say('Mensaje copiado.')}catch(e){say(m)}};
+const save=async(name,html)=>{const blob=new Blob([html],{type:'text/html'});if(!dl){try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();say('Listo. Ábrelo y usa Imprimir → Guardar como PDF.')}catch(e){say('No se descargó.')}return}try{await dl.save({filename:name,data:blob});say('Listo. Ábrelo y usa Imprimir → Guardar como PDF.')}catch(err){say('No se descargó.')}};
+const pdf=(n,mk)=>{read();if(!PF.nombre){$('msg').textContent='';document.querySelector('[data-tab=yo]').click();$('y_msg').textContent='Primero completa tu nombre: sale en el documento.';$('y_nombre').focus();return}const w=dl?null:window.open('','_blank');if(!w)return save(n,mk());w.document.write(mk());w.document.close();setTimeout(()=>{try{w.focus();w.print()}catch(e){}},400);say('Se abrió el documento. En Imprimir elige «Guardar como PDF».')};
+$('dlQ').onclick=()=>pdf(fname('Cotizacion'),quoteHtml);
+$('dlC').onclick=()=>pdf(fname('Contrato'),contractHtml);
+const YK=['nombre','oficio','legal','tel','correo','mon','rate','medio','pre'];const fillYo=()=>YK.forEach(k=>$('y_'+k).value=PF[k]??'');fillYo();
+$('y_save').onclick=async()=>{YK.forEach(k=>PF[k]=k==='rate'?+$('y_rate').value||0:$('y_'+k).value.trim());try{localStorage.setItem('cotizador_yo',JSON.stringify(PF))}catch(e){}drawPre();if(!S.rows.length){S.rate=PF.rate;S.mon=PF.mon}fill();let t='Guardado en este navegador.';if(window.CLOUD&&CLOUD.user)try{await CLOUD.put('_yo',{yo:PF});t='Guardado en tu cuenta.'}catch(e){}$('y_msg').textContent=t};
+window.addEventListener('cloud-change',async()=>{if(!(window.CLOUD&&CLOUD.user))return;try{const y=await CLOUD.yo();if(y)PF={...PF0,...y};else if(!PF.nombre){PF.correo=CLOUD.user.email||'';PF.nombre=CLOUD.user.nombre||'';if(TAI.includes(PF.correo))Object.assign(PF,{nombre:'Tai Montero',oficio:'Producción audiovisual · Dirección · Fotografía · Edición'})}fillYo();drawPre();if(!S.rows.length&&!S.cli){S=blank();fill()}else calc()}catch(e){}});
+$('ok').onclick=async()=>{read();const T=totals();if(!S.pro||!T.total){say('Ponle nombre al proyecto y al menos una línea con precio.');return}if(!(window.CLOUD&&CLOUD.user)){say('Inicia sesión en el Hub para crear el rodaje.');return}$('ok').disabled=true;try{const P=await import('../kit/puente.js');const x=await P.crear(S.pro,{cliente:S.cli,presupuesto:T.total,moneda:S.mon||PF.mon,notas:S.des});const ya=(await P.listar('cobros')).find(c=>c.cot===(S.id||S.num)&&c.que===S.pro);await P.guardar('cobros',{...(ya||{pagos:[],vence:''}),cliente:S.cli||S.pro,que:S.pro,monto:T.total,moneda:S.mon||PF.mon,cot:S.id||S.num,rodaje:x.id});$('msg').innerHTML='Listo: <a href="../rodajes/">ver el rodaje</a> o <a href="../cobros/">ver el cobro</a>.'}catch(e){say('No se pudo crear. Revisa la conexión.')}$('ok').disabled=false};
+$('copy').onclick=async()=>{const T=totals();const m=`¡Hola! Le paso la cotización de ${S.pro}: queda en ${crc(T.total)}${T.pays.length===2?`, en dos pagos de ${crc(T.pays[0])}`:''}.${T.cov.length?` De su parte iría: ${T.cov.map(r=>r.c).join(', ').toLowerCase()}.`:''} Cualquier duda me dice.`;try{await navigator.clipboard.writeText(m);say('Mensaje copiado.')}catch(e){say(m)}};
 $('new').onclick=()=>{S=blank();fill();say('Cotización nueva.')};
 
 /* Base de datos: en Claude usa db; fuera (GitHub) usa el navegador */
 let db=null;
 const LS={list(){try{return JSON.parse(localStorage.getItem('cotizaciones')||'[]')}catch(e){return []}},put(x){const L=this.list().filter(y=>y.id!==x.id);L.unshift(x);try{localStorage.setItem('cotizaciones',JSON.stringify(L.slice(0,200)));return true}catch(e){return false}}};
 const hist=async()=>{try{let L;if(db){const q=await db.collection('cotizaciones').orderBy('updated','desc').limit(100).get();L=q.docs.map(d=>({id:d.id,...d.data()}))}else if(window.CLOUD&&CLOUD.user){try{L=await CLOUD.list()}catch(e){CLOUD.fail=e;L=LS.list()}}else{L=LS.list()}
- $('hMsg').textContent=(L.length?`${L.length} guardadas. Tocá una para abrirla.`:'Todavía no hay cotizaciones guardadas.');syncNote();
+ $('hMsg').textContent=(L.length?`${L.length} guardadas. Toca una para abrirla.`:'Todavía no hay cotizaciones guardadas.');syncNote();
  $('hList').innerHTML=L.map(x=>`<div class="hrow"><div><h3>${esc(x.cli||'Sin cliente')}</h3><div class="hint">${esc(x.num||'')} · ${esc(x.pro||'')}</div></div><div style="display:flex;gap:10px;align-items:center"><span class="t">${crc(x.total||0)}</span><button class="btn sm" data-open="${esc(x.id)}">Abrir</button></div></div>`).join('');
  $('hList').onclick=e=>{const b=e.target.closest('[data-open]');if(!b)return;const x=L.find(y=>y.id===b.dataset.open);if(!x)return;S=Object.assign(blank(),x.state||{});S.id=x.id;fill();document.querySelector('[data-tab=cot]').click();say('Cotización abierta.')};
 }catch(err){$('hMsg').textContent='No se pudo leer el historial.'}};
@@ -309,11 +320,11 @@ const KEY='anthropic_key';
 const getKey=()=>{try{return localStorage.getItem(KEY)||''}catch(e){return ''}};
 $('keySave').onclick=()=>{try{localStorage.setItem(KEY,$('apikey').value.trim());$('apikey').value='';$('keyMsg').textContent='Clave guardada en este navegador.'}catch(e){$('keyMsg').textContent='No se pudo guardar.'}};
 $('keyDel').onclick=()=>{try{localStorage.removeItem(KEY);$('keyMsg').textContent='Clave borrada.'}catch(e){}};
-const buildPrompt=()=>{read();const T=totals();return `Sos el manager de Tai Montero, freelance audiovisual en Costa Rica (escribís en español tico, con "vos"). Su tarifa normal es ${crc(S.rate)} por día de rodaje y ₡100.000 con edición; mercado CR recomienda ₡150.000–180.000/día. Revisá esta cotización y respondé en 120-200 palabras: 1) si el precio es rentable (ganancia estimada ${crc(T.perDay)} por persona por día), 2) qué riesgo ves en las condiciones, 3) un mensaje corto de WhatsApp para el cliente, cálido y claro, que diga primero lo que el cliente gana o ahorra. No inventes datos.\n\nCotización: ${JSON.stringify({cliente:S.cli,proyecto:S.pro,lineas:S.rows.map(r=>({concepto:r.c,monto:r.q*r.p,tipo:KINDS[r.k],cubreCliente:r.cov})),descuento:S.dis,total:T.total,pagos:T.pays,condiciones:S.conds.split('\n')})}`};
+const buildPrompt=()=>{read();const T=totals();return `Eres el representante de ${PF.nombre||'un freelance audiovisual'}, freelance audiovisual (escribe en español claro). Su tarifa normal es ${crc(S.rate)} por día de rodaje. Revisa esta cotización y responde en 120-200 palabras: 1) si el precio es rentable (ganancia estimada ${crc(T.perDay)} por persona por día), 2) qué riesgo ves en las condiciones, 3) un mensaje corto de WhatsApp para el cliente, cálido y claro, que diga primero lo que el cliente gana o ahorra. No inventes datos.\n\nCotización: ${JSON.stringify({cliente:S.cli,proyecto:S.pro,lineas:S.rows.map(r=>({concepto:r.c,monto:r.q*r.p,tipo:KINDS[r.k],cubreCliente:r.cov})),descuento:S.dis,total:T.total,pagos:T.pays,condiciones:S.conds.split('\n')})}`};
 $('ask').onclick=async()=>{const prompt=buildPrompt();
- if(ask){$('aiOut').textContent='Pensando…';try{await ask(prompt,{modelTier:'default',onText:({text})=>{$('aiOut').textContent=text}})}catch(err){$('aiOut').textContent=err&&err.code==='rate_limited'?'Muchas consultas seguidas; probá en un rato.':'No se pudo consultar ahora.'}return}
+ if(ask){$('aiOut').textContent='Pensando…';try{await ask(prompt,{modelTier:'default',onText:({text})=>{$('aiOut').textContent=text}})}catch(err){$('aiOut').textContent=err&&err.code==='rate_limited'?'Muchas consultas seguidas; prueba en un rato.':'No se pudo consultar ahora.'}return}
  const key=getKey();
- if(key){$('aiOut').textContent='Pensando…';try{const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-sonnet-5-5',max_tokens:900,messages:[{role:'user',content:prompt}]})});const j=await res.json();$('aiOut').textContent=res.ok?(j.content||[]).map(c=>c.text||'').join(''):'Error de la API: '+((j.error&&j.error.message)||res.status)}catch(e){$('aiOut').textContent='No se pudo conectar con la API.'}return}
+ if(key){$('aiOut').textContent='Pensando…';try{const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-sonnet-5-6',max_tokens:900,messages:[{role:'user',content:prompt}]})});const j=await res.json();$('aiOut').textContent=res.ok?(j.content||[]).map(c=>c.text||'').join(''):'Error de la API: '+((j.error&&j.error.message)||res.status)}catch(e){$('aiOut').textContent='No se pudo conectar con la API.'}return}
  const a=document.createElement('a');a.href='https://claude.ai/new?q='+encodeURIComponent(prompt);a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();say('Se abrió claude.ai con la cotización.');
 };
 
@@ -334,9 +345,10 @@ try{
  const col=()=>fsM.collection(fdb,'users',auth.currentUser.uid,'cotizaciones');
  const C=window.CLOUD={user:null,fail:null,
   async list(){const q=await fsM.getDocs(fsM.query(col(),fsM.orderBy('updated','desc'),fsM.limit(200)));C.fail=null;return q.docs.map(d=>({id:d.id,...d.data()}))},
+  async yo(){const d=await fsM.getDoc(fsM.doc(col(),'_yo'));return d.exists()?d.data().yo:null},
   async put(id,rec){await fsM.setDoc(fsM.doc(col(),id),rec);C.fail=null}};
  authM.onAuthStateChanged(auth,async u=>{
-  C.user=u?{uid:u.uid,email:u.email}:null;C.fail=null;
+  C.user=u?{uid:u.uid,email:u.email,nombre:u.displayName}:null;C.fail=null;
   if(u){ /* sube una sola vez lo guardado antes en este navegador */
    try{const k='cotizaciones_subidas_'+u.uid;if(!localStorage.getItem(k)){const L=JSON.parse(localStorage.getItem('cotizaciones')||'[]');for(const x of L){const {id,...rec}=x;await C.put(id,rec)}localStorage.setItem(k,'1')}}catch(e){C.fail=e}}
   window.dispatchEvent(new Event('cloud-change'));

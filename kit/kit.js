@@ -40,7 +40,7 @@ const live=app=>{
  F.onSnapshot(P(app),q=>{s.a=rd(q);s.ra=true;merge()},e=>{s.ra=true;bad=true;state();merge()});
  F.onSnapshot(F.query(SH(),F.where('members','array-contains',ME.user.email),F.where('app','==',app)),q=>{s.b=rd(q);s.rb=true;merge()},e=>{console.warn('compartidos',e.code||e);s.rb=true;merge()});
  return s};
-const membersOf=d=>{const r=d.app==='rodaje'?d:(ST.rodaje?ST.rodaje.list:[]).find(x=>x.id===d.rodaje);return r&&r.members&&r.members.length?r.members:null};
+const membersOf=d=>{if(d.app==='cobros')return null; /* lo que te deben nunca se comparte */ const r=d.app==='rodaje'?d:(ST.rodaje?ST.rodaje.list:[]).find(x=>x.id===d.rodaje);return r&&r.members&&r.members.length?r.members:null};
 const refOf=(app,d)=>membersOf({...d,app})||d.owner?F.doc(db,'hub_shared',d.id):F.doc(db,'users',ME.user.uid,'h_'+app,d.id);
 /* si el dueño invita a alguien más, cada quien actualiza los documentos que creó */
 const heal=app=>{for(const d of Object.values(ST[app].b)){if(d.owner!==ME.user.uid)continue;const m=membersOf(d);if(m&&m.join()!==(d.members||[]).join()){d.members=m;F.updateDoc(F.doc(db,'hub_shared',d.id),{members:m}).catch(()=>{})}}};
