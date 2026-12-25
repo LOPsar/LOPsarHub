@@ -1,5 +1,5 @@
 /* Abre el Hub y sus apps sin señal: primero red, si no hay, lo último guardado. */
-const V='lopsar-3';
+const V='lopsar-4';
 self.addEventListener('install',()=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k!==V&&k.startsWith('lopsar-'))await caches.delete(k);await clients.claim()})()));
 self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);if(r.method!=='GET')return;
