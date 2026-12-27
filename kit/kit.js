@@ -48,11 +48,11 @@ const heal=app=>{for(const d of Object.values(ST[app].b)){if(d.owner!==ME.user.u
 async function write(app,d){const s=ST[app]||{dirty:{},a:{},b:{},merge(){}},m=membersOf({...d,app});const x={...d,app};
  if(m||d.owner){x.owner=d.owner||ME.user.uid;x.members=m||d.members}
  const {id,...body}=clean(x);if(x.owner&&x.owner!==ME.user.uid){delete body.members;delete body.owner}
- pend++;state();
+ let bien=true;pend++;state();
  try{const ref=refOf(app,x);const go=x.owner&&x.owner!==ME.user.uid?F.updateDoc(ref,body):F.setDoc(ref,body);
   if(navigator.onLine)await go;else go.catch(()=>{});bad=false;if(s.dirty[id]===d){delete s.dirty[id];(x.owner?s.b:s.a)[id]={...x};}}
- catch(e){bad=true;console.error(e);toast(e.code==='permission-denied'?'No se pudo guardar: tu cuenta no tiene permiso.':'No se pudo guardar. Se reintenta al editar de nuevo.')}
- pend--;state();s.merge()}
+ catch(e){bad=true;bien=false;console.error(e);toast(e.code==='permission-denied'?'No se pudo guardar: tu cuenta no tiene permiso.':'No se pudo guardar. Se reintenta al editar de nuevo.')}
+ pend--;state();s.merge();return bien}
 export const store={
  list:app=>live(app).list,
  get:(app,id)=>live(app).list.find(d=>d.id===id),
@@ -82,7 +82,7 @@ export async function compartir(r,emails){const me=ME.user.email.toLowerCase();c
 /* ---------- fotos (un documento por foto, se cargan al verlas) ---------- */
 const PH={};
 export const comprimir=async(file,max=1280)=>{const im=await createImageBitmap(file,{imageOrientation:'from-image'}).catch(()=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=URL.createObjectURL(file)}));let q=.72,m=max,out;do{const k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);out=c.toDataURL('image/jpeg',q);q-=.1;m*=.85}while(out.length>650000&&q>.2);return out};
-export async function guardarFoto(src,rodaje=rodajeId()){const id='f'+uid();PH[id]=src;await write('foto',{id,rodaje,src,created:Date.now()});return id}
+export async function guardarFoto(src,rodaje=rodajeId()){const id='f'+uid();PH[id]=src;if(await Promise.race([write('foto',{id,rodaje,src,created:Date.now()}),new Promise(o=>setTimeout(o,8000))])===false)throw new Error('foto');return id}
 export async function leerFoto(id){if(PH[id])return PH[id];for(const ref of[F.doc(db,'users',ME.user.uid,'h_foto',id),F.doc(db,'hub_shared',id)]){try{const s=await F.getDoc(ref);if(s.exists())return PH[id]=s.data().src}catch(e){}}return''}
 export function Foto({id,...p}){const[s,set]=useState(PH[id]||'');useEffect(()=>{let v=1;leerFoto(id).then(x=>v&&set(x));return()=>{v=0}},[id]);return html`<img ...${p} src=${s||'data:image/gif;base64,R0lGODlhAQABAAAAACw='} alt=${p.alt||'Foto'} loading="lazy" onClick=${p.onClick||(()=>s&&zoom(s))}/>`}
 export function Fotos({ids=[],on,max=12}){const[b,setB]=useState(false);const add=async e=>{const fs=[...e.target.files].slice(0,max-ids.length);e.target.value='';if(!fs.length)return;setB(true);const n=[];for(const f of fs){try{n.push(await guardarFoto(await comprimir(f)))}catch(x){toast('Esa imagen no se pudo leer.')}}setB(false);on([...ids,...n])};
