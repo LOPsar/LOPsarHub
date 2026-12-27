@@ -6,6 +6,8 @@ export {h,html,render,useState,useEffect,useLayoutEffect,useRef,useMemo,useCallb
 const CFG={apiKey:"AIzaSyArE42nx13HuxiIbBYJRf-Mwu_8jxnlnl4",authDomain:"inventario-tai.firebaseapp.com",projectId:"inventario-tai",storageBucket:"inventario-tai.firebasestorage.app",messagingSenderId:"304149994706",appId:"1:304149994706:web:85e6535d499cf1c038e10b"};
 const SDK='https://www.gstatic.com/firebasejs/10.12.0/firebase-',HUB=new URL('../',import.meta.url).href;
 /* ---------- utilidades ---------- */
+/* proyecto de ejemplo: ?ejemplo en cualquier app. Todo vive en memoria y no toca ninguna cuenta. */
+export const EJ=new URLSearchParams(location.search).has('ejemplo');let EX=null;const OV={};
 export const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 export const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const num=v=>{const n=parseFloat(String(v??'').replace(',','.'));return isFinite(n)?n:0};
@@ -22,19 +24,20 @@ export const hhmm=m=>{m=((Math.round(m)%1440)+1440)%1440;return String(m/60|0).p
 export const dur=s=>{s=Math.max(0,Math.round(s));const H=s/3600|0,M=(s%3600)/60|0,S=s%60;return(H?H+':'+String(M).padStart(2,'0'):M)+':'+String(S).padStart(2,'0')};
 export const tc=(sec,fps=24)=>{const nom=Math.round(fps);let f=Math.round(sec*fps);const ff=f%nom;f=(f-ff)/nom;return[f/3600|0,(f%3600)/60|0,f%60,ff].map(x=>String(x).padStart(2,'0')).join(':')};
 export const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-export const local=(k,d)=>{try{const v=localStorage.getItem('lop_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}};
-export const setLocal=(k,v)=>{try{localStorage.setItem('lop_'+k,JSON.stringify(v))}catch(e){}};
+export const local=(k,d)=>{if(EJ&&k in OV)return OV[k];try{const v=localStorage.getItem('lop_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}};
+export const setLocal=(k,v)=>{if(EJ){OV[k]=v;return}try{localStorage.setItem('lop_'+k,JSON.stringify(v))}catch(e){}};
 export function useLocal(k,d){const[v,s]=useState(()=>local(k,d));return[v,x=>s(o=>{const n=typeof x==='function'?x(o):x;setLocal(k,n);return n})]}
 /* ---------- nube ---------- */
 let F=null,db=null,auth=null;export const ME={user:null,status:'Conectando'};
 const subs=new Set(),ping=()=>subs.forEach(f=>f());let pend=0,bad=false;
-const state=()=>{ME.status=bad?'Sin guardar':!navigator.onLine?'Sin conexión':pend?'Guardando':'Guardado';ping()};
+const state=()=>{ME.status=EJ?'Ejemplo':bad?'Sin guardar':!navigator.onLine?'Sin conexión':pend?'Guardando':'Guardado';ping()};
 addEventListener('online',state);addEventListener('offline',state);
 const clean=v=>JSON.parse(JSON.stringify(v,(k,x)=>x===undefined?null:x));
 const ST={};
 const P=app=>F.collection(db,'users',ME.user.uid,'h_'+app),SH=()=>F.collection(db,'hub_shared');
 const live=app=>{
  if(ST[app])return ST[app];
+ if(EJ){const s=ST[app]={a:Object.fromEntries((EX.DATOS[app]||[]).map(d=>[d.id,d])),b:{},dirty:{},gone:{},list:[],ready:true,timers:{}};s.merge=()=>{const m={...s.a,...s.dirty};for(const k in s.gone)delete m[k];s.list=Object.values(m).sort((x,y)=>(x.created||0)-(y.created||0));ping()};s.merge();return s}
  const s=ST[app]={a:{},b:{},dirty:{},gone:{},list:[],ready:false,ra:false,rb:false,timers:{}};
  const merge=()=>{const m={...s.a,...s.b,...s.dirty};for(const k in s.gone)delete m[k];s.list=Object.values(m).filter(d=>!d.borrado).sort((x,y)=>(x.created||0)-(y.created||0));s.ready=s.ra&&s.rb;ping();if(s.ready&&app!=='rodaje')heal(app)};s.merge=merge;
  const rd=q=>{const o={};q.forEach(d=>{o[d.id]={...d.data(),id:d.id}});return o};
@@ -45,7 +48,7 @@ const membersOf=d=>{if(d.app==='cobros')return null; /* lo que te deben nunca se
 const refOf=(app,d)=>membersOf({...d,app})||d.owner?F.doc(db,'hub_shared',d.id):F.doc(db,'users',ME.user.uid,'h_'+app,d.id);
 /* si el dueño invita a alguien más, cada quien actualiza los documentos que creó */
 const heal=app=>{for(const d of Object.values(ST[app].b)){if(d.owner!==ME.user.uid)continue;const m=membersOf(d);if(m&&m.join()!==(d.members||[]).join()){d.members=m;F.updateDoc(F.doc(db,'hub_shared',d.id),{members:m}).catch(()=>{})}}};
-async function write(app,d){const s=ST[app]||{dirty:{},a:{},b:{},merge(){}},m=membersOf({...d,app});const x={...d,app};
+async function write(app,d){if(EJ){const s=live(app);s.a[d.id]=d;delete s.dirty[d.id];s.merge();return true}const s=ST[app]||{dirty:{},a:{},b:{},merge(){}},m=membersOf({...d,app});const x={...d,app};
  if(m||d.owner){x.owner=d.owner||ME.user.uid;x.members=m||d.members}
  const {id,...body}=clean(x);if(x.owner&&x.owner!==ME.user.uid){delete body.members;delete body.owner}
  let bien=true;pend++;state();
@@ -56,11 +59,11 @@ async function write(app,d){const s=ST[app]||{dirty:{},a:{},b:{},merge(){}},m=me
 export const store={
  list:app=>live(app).list,
  get:(app,id)=>live(app).list.find(d=>d.id===id),
- put(app,d,now){const s=live(app);const n={created:Date.now(),rodaje:rodajeId()||'',...d,id:d.id||uid(),updated:Date.now()};s.dirty[n.id]=n;s.merge();clearTimeout(s.timers[n.id]);if(now)write(app,n);else{s.timers[n.id]=setTimeout(()=>{delete s.timers[n.id];write(app,s.dirty[n.id]||n)},700);ME.status='Guardando';ping()}return n},
+ put(app,d,now){const s=live(app);const n={created:Date.now(),rodaje:rodajeId()||'',...d,id:d.id||uid(),updated:Date.now()};s.dirty[n.id]=n;s.merge();clearTimeout(s.timers[n.id]);if(now)write(app,n);else if(EJ)write(app,n);else{s.timers[n.id]=setTimeout(()=>{delete s.timers[n.id];write(app,s.dirty[n.id]||n)},700);ME.status='Guardando';ping()}return n},
  set(app,id,patch){const d=store.get(app,id);if(d)return store.put(app,{...d,...(typeof patch==='function'?patch(d):patch)})},
  async del(app,d,label='Eliminado'){const s=live(app);clearTimeout(s.timers[d.id]);delete s.dirty[d.id];s.gone[d.id]=1;s.merge();let undo=false;
   toast(label,'Deshacer',()=>{undo=true;delete s.gone[d.id];s.merge()});
-  const fin=async()=>{if(undo)return;removeEventListener('pagehide',fin);undo=true;try{if(d.owner&&d.owner!==ME.user.uid)await F.updateDoc(refOf(app,d),{borrado:true});else await F.deleteDoc(refOf(app,d));delete s.a[d.id];delete s.b[d.id]}catch(e){toast('No se pudo eliminar.')}delete s.gone[d.id];s.merge()};setTimeout(fin,6000);addEventListener('pagehide',fin)}};
+  const fin=async()=>{if(undo)return;removeEventListener('pagehide',fin);undo=true;if(EJ){delete s.a[d.id];delete s.gone[d.id];return s.merge()}try{if(d.owner&&d.owner!==ME.user.uid)await F.updateDoc(refOf(app,d),{borrado:true});else await F.deleteDoc(refOf(app,d));delete s.a[d.id];delete s.b[d.id]}catch(e){toast('No se pudo eliminar.')}delete s.gone[d.id];s.merge()};setTimeout(fin,6000);addEventListener('pagehide',fin)}};
 addEventListener('pagehide',()=>{for(const a in ST)for(const id in ST[a].timers){clearTimeout(ST[a].timers[id]);if(ST[a].dirty[id])write(a,ST[a].dirty[id])}});
 export function useTick(){const[,s]=useState(0);useEffect(()=>{const f=()=>s(x=>x+1);subs.add(f);f();return()=>subs.delete(f)},[])}
 /** Documentos de una colección, filtrados por el rodaje activo (all=true: todos). */
@@ -73,7 +76,7 @@ export const useRodajes=()=>{useTick();return live('rodaje').list};
 export const saveRodaje=(patch)=>{const r=store.get('rodaje',RID);if(r)store.put('rodaje',{...r,...patch})};
 export async function nuevoRodaje(){const n=await prompt2('Nuevo rodaje','Nombre del proyecto','');if(!n)return null;const r=store.put('rodaje',{nombre:n,crew:[],dias:[],escenas:[],moneda:'CRC',rodaje:''},true);setRodaje(r.id);return r}
 /** Invita correos: el rodaje y todo lo que le pertenece pasa a la colección compartida. */
-export async function compartir(r,emails){const me=ME.user.email.toLowerCase();const members=[...new Set([ME.user.email,me,...emails.map(e=>e.trim().toLowerCase()).filter(Boolean)])];
+export async function compartir(r,emails){if(EJ)return toast('Esto es un ejemplo: aquí no se invita a nadie.');const me=ME.user.email.toLowerCase();const members=[...new Set([ME.user.email,me,...emails.map(e=>e.trim().toLowerCase()).filter(Boolean)])];
  const first=!r.owner,rod={...r,owner:r.owner||ME.user.uid,members,app:'rodaje'};const put=async(app,d)=>{const {id,...b}=clean(d);await F.setDoc(F.doc(db,'hub_shared',id),b)};
  await put('rodaje',rod);
  if(first){for(const app of DATA){const q=await F.getDocs(F.query(P(app),F.where('rodaje','==',r.id)));for(const x of q.docs){await put(app,{...x.data(),id:x.id,owner:ME.user.uid,members,app});await F.deleteDoc(x.ref)}}await F.deleteDoc(F.doc(db,'users',ME.user.uid,'h_rodaje',r.id))}
@@ -83,7 +86,7 @@ export async function compartir(r,emails){const me=ME.user.email.toLowerCase();c
 const PH={};
 export const comprimir=async(file,max=1280)=>{const im=await createImageBitmap(file,{imageOrientation:'from-image'}).catch(()=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=URL.createObjectURL(file)}));let q=.72,m=max,out;do{const k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);out=c.toDataURL('image/jpeg',q);q-=.1;m*=.85}while(out.length>650000&&q>.2);return out};
 export async function guardarFoto(src,rodaje=rodajeId()){const id='f'+uid();PH[id]=src;if(await Promise.race([write('foto',{id,rodaje,src,created:Date.now()}),new Promise(o=>setTimeout(o,8000))])===false)throw new Error('foto');return id}
-export async function leerFoto(id){if(PH[id])return PH[id];for(const ref of[F.doc(db,'users',ME.user.uid,'h_foto',id),F.doc(db,'hub_shared',id)]){try{const s=await F.getDoc(ref);if(s.exists())return PH[id]=s.data().src}catch(e){}}return''}
+export async function leerFoto(id){if(PH[id])return PH[id];if(EJ)return'';for(const ref of[F.doc(db,'users',ME.user.uid,'h_foto',id),F.doc(db,'hub_shared',id)]){try{const s=await F.getDoc(ref);if(s.exists())return PH[id]=s.data().src}catch(e){}}return''}
 export function Foto({id,...p}){const[s,set]=useState(PH[id]||'');useEffect(()=>{let v=1;leerFoto(id).then(x=>v&&set(x));return()=>{v=0}},[id]);return html`<img ...${p} src=${s||'data:image/gif;base64,R0lGODlhAQABAAAAACw='} alt=${p.alt||'Foto'} loading="lazy" onClick=${p.onClick||(()=>s&&zoom(s))}/>`}
 export function Fotos({ids=[],on,max=12}){const[b,setB]=useState(false);const add=async e=>{const fs=[...e.target.files].slice(0,max-ids.length);e.target.value='';if(!fs.length)return;setB(true);const n=[];for(const f of fs){try{n.push(await guardarFoto(await comprimir(f)))}catch(x){toast('Esa imagen no se pudo leer.')}}setB(false);on([...ids,...n])};
  return html`<div class="ph">${ids.map(id=>html`<div key=${id}><${Foto} id=${id}/><button class="ib" type="button" aria-label="Quitar foto" onClick=${()=>on(ids.filter(x=>x!==id))}>×</button></div>`)}${ids.length<max&&html`<label class="btn sm" style="min-height:69px;cursor:pointer">${b?'Subiendo…':'Agregar foto'}<input type="file" accept="image/*" multiple hidden onChange=${add}/></label>`}</div>`}
@@ -109,7 +112,7 @@ export function C({l,v,on,t='text',o,ph,hint,list,...p}){const w=e=>on(t==='chec
 export function Ed({rows=[],cols,on,add='Agregar fila',mk=()=>({}),move,extra}){const set=(i,k,v)=>on(rows.map((r,j)=>j===i?{...r,[k]:v}:r));const mv=(i,d)=>{const a=[...rows],[x]=a.splice(i,1);a.splice(i+d,0,x);on(a)};
  return html`<div class="stack" style="gap:8px">${rows.length>0&&html`<div class="tw"><table class="t ed c"><thead><tr>${cols.map(c=>html`<th style=${c.w?'width:'+c.w:''}>${c.l}</th>`)}${extra&&html`<th></th>`}<th></th></tr></thead><tbody>${rows.map((r,i)=>html`<tr key=${r.id||i}>${cols.map(c=>html`<td data-l=${c.l}><${C} aria-label=${c.l} l=${c.t==='check'?'':undefined} t=${c.t} o=${typeof c.o==='function'?c.o(r):c.o} ph=${c.ph} list=${c.list} v=${r[c.k]} on=${v=>set(i,c.k,v)} rows=${c.t==='area'?1:undefined}/></td>`)}${extra&&html`<td>${extra(r,i)}</td>`}<td style="white-space:nowrap;text-align:right">${move&&html`<button class="ib" aria-label="Subir" disabled=${!i} onClick=${()=>mv(i,-1)}>↑</button><button class="ib" aria-label="Bajar" disabled=${i===rows.length-1} onClick=${()=>mv(i,1)}>↓</button>`}<button class="ib" aria-label="Quitar" onClick=${()=>{const p=rows;on(rows.filter((_,j)=>j!==i));toast('Fila quitada','Deshacer',()=>on(p))}}>×</button></td></tr>`)}</tbody></table></div>`}<div><button class="btn sm" onClick=${()=>on([...rows,{id:uid(),...mk(rows)}])}>${add}</button></div></div>`}
 export const Tabs=({v,on,o})=>html`<div class="tabs" role="tablist">${o.map(([k,l])=>html`<button role="tab" aria-selected=${v===k} class=${v===k?'on':''} onClick=${()=>on(k)}>${l}</button>`)}</div>`;
-export const Empty=({t,p,children})=>html`<div class="empty"><h2>${t}</h2>${p&&html`<p>${p}</p>`}${children}</div>`;
+export const Empty=({t,p,children,ej=true})=>{const v=ej&&!EJ&&conEj(APP);return html`<div class=${'empty'+(v?' ve':'')}><div><h2>${t}</h2>${p&&html`<p>${p}</p>`}${children}${v&&html`<a class="btn txt sm" href="?ejemplo">Ver un proyecto de ejemplo</a>`}</div>${v&&html`<a class="emp-v" href="?ejemplo" tabindex="-1" aria-hidden="true"><img src=${HUB+'demo/v/'+APP+'.webp'} alt="" loading="lazy" onError=${e=>e.target.parentNode.remove()}/><span>Así se ve con un proyecto</span></a>`}</div>`};
 export const Stats=({o})=>html`<div class="stats">${o.filter(Boolean).map(([l,v,c])=>html`<div><span>${l}</span><b class=${c||''}>${v}</b></div>`)}</div>`;
 export const Head=({t,p,children})=>html`<div class="head"><div><h1>${t}</h1>${p&&html`<p>${p}</p>`}</div>${children&&html`<div class="acts">${children}</div>`}</div>`;
 /** Exige un rodaje activo; si no hay, ofrece crearlo. */
@@ -134,7 +137,7 @@ const Dib=({id,s=24})=>html`<span style="line-height:0;flex:none" dangerouslySet
 function Cambiar({id,onClose}){const[q,setQ]=useState(''),mia=[...new Set([...INFO[id].c,...local('recientes',[]),...local('fav',[]),...deRoles(local('roles',[]))])].filter(x=>x!==id),w=norm(q).split(/\s+/).filter(Boolean),l=w.length?APPS.filter(a=>{const h=norm([a.n,a.t,a.d,CLAVES[a.id]].join(' '));return w.every(x=>h.includes(x))}):mia.map(dame).filter(Boolean).slice(0,14);
  return html`<${Modal} title="Ir a otra herramienta" onClose=${onClose}><input type="search" aria-label="Buscar herramienta" placeholder="Buscar en todas" value=${q} onInput=${e=>setQ(e.target.value)} onKeyDown=${e=>{if(e.key==='Enter'&&l[0])location.href=urlOf(l[0])}}/><div class="camb">${l.map(a=>html`<a href=${urlOf(a)}><${Dib} id=${a.id}/>${a.n}</a>`)}</div>${!l.length&&html`<p class="mut" style="margin-top:12px">Nada con ese nombre.</p>`}<//>`}
 const Pasos=({id})=>html`<ol class="pasos">${INFO[id].u.map(x=>html`<li>${x}</li>`)}</ol>`;
-function Guia({id,onClose}){const a=dame(id),c=INFO[id].c.map(dame);return html`<${Modal} title=${'Cómo se usa '+a.n} onClose=${onClose}><p>${a.t}</p><${Pasos} id=${id}/>${c.length>0&&html`<p class="mut" style="margin:18px 0 0">Trabaja junto a</p><div class="camb" style="margin-top:8px">${c.map(x=>html`<a href=${urlOf(x)}><${Dib} id=${x.id}/>${x.n}</a>`)}</div>`}<p class="mut" style="margin-top:16px">Todo se guarda solo en tu cuenta. ${id==='cobros'?'Los cobros nunca se comparten.':'Si compartes el rodaje, tu equipo ve lo mismo.'}</p><//>`}
+function Guia({id,onClose}){const a=dame(id),c=INFO[id].c.map(dame);return html`<${Modal} title=${'Cómo se usa '+a.n} onClose=${onClose}><p>${a.t}</p><${Pasos} id=${id}/>${c.length>0&&html`<p class="mut" style="margin:18px 0 0">Trabaja junto a</p><div class="camb" style="margin-top:8px">${c.map(x=>html`<a href=${urlOf(x)}><${Dib} id=${x.id}/>${x.n}</a>`)}</div>`}${conEj(id)&&!EJ&&html`<p style="margin-top:16px"><a class="btn sm" href="?ejemplo">Ver un proyecto de ejemplo</a></p>`}<p class="mut" style="margin-top:16px">Todo se guarda solo en tu cuenta. ${id==='cobros'?'Los cobros nunca se comparten.':'Si compartes el rodaje, tu equipo ve lo mismo.'}</p><//>`}
 /** Primera visita: los pasos arriba, hasta que la persona los cierre. */
 function Intro({id}){const[v,setV]=useLocal('guias',[]);return v.includes(id)?null:html`<div class="intro"><div><b>Cómo se usa ${dame(id).n}</b><${Pasos} id=${id}/></div><button class="btn sm" onClick=${()=>setV([...v,id])}>Entendido</button></div>`}
 const Sigue=({id})=>INFO[id].c.length>0&&html`<nav class="sigue" aria-label="Apps relacionadas"><span>Sigue con</span>${INFO[id].c.map(dame).map(x=>html`<a href=${urlOf(x)}><${Dib} id=${x.id} s=${22}/>${x.n}</a>`)}</nav>`;
@@ -144,17 +147,24 @@ export async function conectar(){let A,B;try{[A,B,F]=await Promise.all([import(S
  const app=A.initializeApp(CFG);auth=B.getAuth(app);try{db=F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})})}catch(e){db=F.getFirestore(app)}return{B,auth}}
 export const entrar=u=>{ME.user={uid:u.uid,email:u.email||'',name:u.displayName||u.email};live('rodaje');state()};
 export const planDe=async()=>{try{const s=await F.getDoc(F.doc(db,'hub_profiles',ME.user.uid));return s.exists()&&s.data().plan==='pro'?'pro':'free'}catch(e){return'free'}};
-export async function start(id,View,{full,noRod}={}){const a=APPS.find(x=>x.id===id);document.title=a.n+' · LOPsar';const root=document.getElementById('app')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'app'}));root.innerHTML='<div class="k-load">Abriendo '+a.n+'…</div>';
+let APP='';
+/* enlaces entre apps del Hub: el ejemplo sigue abierto */
+if(EJ)document.addEventListener('click',e=>{const a=e.target.closest?.('a[href]');if(!a||a.target==='_blank')return;const u=new URL(a.href);if(u.href.startsWith(HUB)&&u.pathname!==new URL(HUB).pathname&&!/\/cotizador\//.test(u.pathname)&&!u.searchParams.has('ejemplo')){u.searchParams.set('ejemplo','');a.href=u.href.replace('ejemplo=','ejemplo')}},true);
+const salirEj=()=>{const u=new URL(location.href);u.searchParams.delete('ejemplo');return u.href};
+const CintaEj=()=>EJ&&html`<div class="ejem"><p><b>Esto es un ejemplo.</b> Toca y cambia lo que quieras: nada se guarda.</p><a class="btn sm" href=${salirEj()}>Usar mis datos</a></div>`;
+export const conEj=id=>!!INFO[id]&&!['cotizador','visor','luces','optica','color','formatos','script','gear','luminaria','editsar','claqueta'].includes(id);
+export async function start(id,View,{full,noRod}={}){APP=id;const a=APPS.find(x=>x.id===id);document.title=a.n+' · LOPsar';const root=document.getElementById('app')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'app'}));root.innerHTML='<div class="k-load">Abriendo '+a.n+'…</div>';
  const ic=document.createElement('link');ic.rel='icon';ic.href='data:image/svg+xml,'+encodeURIComponent(icon(id,64).replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"'));document.head.append(ic);{const v=[id,...local('recientes',[]).filter(x=>x!==id)].slice(0,8);setLocal('recientes',v)}
  try{navigator.serviceWorker?.register(HUB+'sw.js')}catch(e){}
+ if(EJ){EX=await import('./demo.js');Object.assign(PH,EX.FOTOS);RID=EX.RODAJE;OV['slate_'+RID]=EX.SLATE;OV.dit_t='bit';ME.user={uid:'ejemplo',email:'ejemplo',name:'Tú'};ME.status='Ejemplo';live('rodaje');root.innerHTML='';return render(html`<${Top} id=${id} noRod=${noRod}/><${CintaEj}/><main class=${'k-main'+(full?' full':'')}><${View}/>${!full&&html`<${Sigue} id=${id}/>`}</main>`,root)}
  const c=await conectar();if(!c){root.innerHTML='<div class="k-load">No hay conexión y esta app no se ha abierto antes en este aparato.<br><br><button class="btn" onclick="location.reload()">Reintentar</button></div>';return}const{B}=c;
  let on=false;B.onAuthStateChanged(auth,u=>{if(!u){location.replace(HUB+'?next='+encodeURIComponent(location.href));return}if(on)return;on=true;entrar(u);root.innerHTML='';
   render(html`<${Top} id=${id} noRod=${noRod}/><main class=${'k-main'+(full?' full':'')}>${!full&&html`<${Intro} id=${id}/>`}<${View}/>${!full&&html`<${Sigue} id=${id}/>`}</main>`,root)})}
 /* ---------- puentes con las otras apps del Hub ---------- */
 const plano=x=>{const d=document.createElement('div');d.innerHTML=x||'';return d.textContent.replace(/\s+/g,' ').trim()};
 /** Guiones de Guionista → [{pid,did,nombre,blocks:[{t,x}]}] */
-export async function guiones(){const q=[];for(const c of[F.query(F.collection(db,'celtx_projects'),F.where('owner','==',ME.user.uid)),F.collection(db,'users',ME.user.uid,'h_guion')])try{(await F.getDocs(c)).forEach(d=>q.push(d))}catch(e){}const o=[];q.forEach(p=>(p.data().docs||[]).filter(d=>['script','stage'].includes(d.type||d.t)).forEach(d=>o.push({pid:p.id,did:d.id,nombre:(p.data().name||p.data().title||'Guion')+' · '+(d.name||d.title||'')})));return o}
-export async function guion(pid,did){let s=null;for(const r of[F.doc(db,'celtx_projects',pid,'docs',did),F.doc(db,'users',ME.user.uid,'h_guiondoc',pid+'_'+did)])try{s=await F.getDoc(r);if(s.exists())break}catch(e){}if(!s||!s.exists())return[];return(JSON.parse(s.data().json).blocks||[]).map(b=>({t:b.t,x:plano(b.h)})).filter(b=>b.x)}
+export async function guiones(){if(EJ)return[{pid:'ej',did:'g',nombre:'El último café · Guion'}];const q=[];for(const c of[F.query(F.collection(db,'celtx_projects'),F.where('owner','==',ME.user.uid)),F.collection(db,'users',ME.user.uid,'h_guion')])try{(await F.getDocs(c)).forEach(d=>q.push(d))}catch(e){}const o=[];q.forEach(p=>(p.data().docs||[]).filter(d=>['script','stage'].includes(d.type||d.t)).forEach(d=>o.push({pid:p.id,did:d.id,nombre:(p.data().name||p.data().title||'Guion')+' · '+(d.name||d.title||'')})));return o}
+export async function guion(pid,did){if(EJ)return EX.GUION;let s=null;for(const r of[F.doc(db,'celtx_projects',pid,'docs',did),F.doc(db,'users',ME.user.uid,'h_guiondoc',pid+'_'+did)])try{s=await F.getDoc(r);if(s.exists())break}catch(e){}if(!s||!s.exists())return[];return(JSON.parse(s.data().json).blocks||[]).map(b=>({t:b.t,x:plano(b.h)})).filter(b=>b.x)}
 const RE=/^(INT\.?\s*\/\s*EXT|I\s*\/\s*E|INT|EXT)[.\s]+(.*)$/i;
 export const escenasDe=bl=>{const o=[];let c=null;for(const b of bl){if(b.t==='scene'){const m=RE.exec(b.x)||[0,'',b.x],q=m[2].split(/\s+[-–—]\s+/),mo=q.length>1?q.pop():'';c={id:uid(),num:String(o.length+1),ie:(m[1]||'').toUpperCase().replace(/\s|\./g,'').replace('I/E','INT/EXT'),lugar:q.join(' - '),momento:mo,desc:'',pers:'',_p:new Set(),_n:0};o.push(c)}else if(c){c._n+=b.x.length;if(b.t==='char')c._p.add(b.x.replace(/\s*\(.*?\)/g,'').trim().toUpperCase());if(b.t==='action'&&!c.desc)c.desc=b.x.slice(0,140)}}return o.map(({_p,_n,...x})=>({...x,pers:[..._p].join(', '),pags:Math.max(1,Math.round(_n/3000*8))}))};
 /** Lee una colección propia que no es del kit (datos de versiones anteriores) */
