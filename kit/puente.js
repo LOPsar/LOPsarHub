@@ -11,3 +11,5 @@ export const guardar=async(app,doc)=>{await listo();return store.put(app,doc,tru
 export const listar=async app=>{await listo();store.list(app);for(let i=0;i<60&&!isReady(app);i++)await new Promise(r=>setTimeout(r,100));return store.list(app)};
 export const foto=async(src,rodaje)=>{await listo();return guardarFoto(src,rodaje)};
 export const fechas=r=>(r.dias||[]).map(d=>d.fecha).filter(Boolean).sort().map(f=>new Date(f+'T12:00').toLocaleDateString('es-CR',{day:'numeric',month:'short'})).join(', ');
+/** Inventario de Gear */
+export const gear=async()=>{await listo();return (await import('./kit.js')).gear()};
