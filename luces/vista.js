@@ -1,0 +1,10 @@
+/* Cómo se ve un rostro con las luces tal como están ahora mismo, efectos incluidos. */
+import {html,useRef,useEffect,useState,useLocal,Seg} from '../kit/kit.js';
+import {rostro,dir,recibe,cierra} from '../kit/rostro.js';
+import {B} from './marcas.js';
+const PU={Principal:[42,34,.5],Relleno:[-52,14,.95],Contra:[-158,34,.3],Fondo:null},O=['Principal','Relleno','Contra','Fondo'];
+export function Vista({tono}){const cv=useRef(),[c,setC]=useLocal('luz_cara','sara'),[ok,setOk]=useState(true);
+ useEffect(()=>{let v=1,D,Q={},t0=0,im;rostro(c,200).then(d=>{D=d;for(const k in PU)if(PU[k])Q[k]=recibe(d,dir(PU[k][0],PU[k][1]),PU[k][2])},()=>setOk(false));
+  const f=t=>{if(!v)return;requestAnimationFrame(f);if(!D||t-t0<48||!cv.current)return;t0=t;const N=200,x=cv.current.getContext('2d');im=im||x.createImageData(N,N);const d=im.data,L={},fo=[.004,.0045,.006];let i=0;for(const l of B.values()){const e=l.v;const g=PU[l.gr]!==undefined?l.gr:O[i%4];i++;if(!e||!e.on||!e.b)continue;const q=tono(e).map(z=>Math.pow(z/255,2.2)*e.b/100);if(g==='Fondo')q.forEach((z,k)=>fo[k]+=z*.35);else{const a=L[g]=L[g]||[0,0,0];q.forEach((z,k)=>a[k]+=z)}}
+   const E=Object.entries(L).map(([k,q])=>[Q[k],q.map(z=>z*(k==='Contra'?1.9:k==='Relleno'?.75:1.6))]);for(let k=0;k<N*N;k++){const o=k*4;d[o+3]=255;if(D.Z[k]!==D.Z[k]){const g=Math.max(.12,1-Math.hypot(k%N/N-.62,(k/N|0)/N-.3)*1.25);for(let c=0;c<3;c++)d[o+c]=cierra(fo[c]*g);continue}for(let c=0;c<3;c++){let y=.0025+fo[c]*.05;for(const[q,z]of E)y+=q[k]*z[c];d[o+c]=cierra(D.A[k*3+c]*y)}}x.putImageData(im,0,0)};requestAnimationFrame(f);return()=>{v=0}},[c]);
+ return ok&&html`<div class="panel" style="padding:0;overflow:hidden"><canvas ref=${cv} width="200" height="200" role="img" aria-label="Rostro con la luz actual" style="width:100%;display:block;aspect-ratio:1.25;object-fit:cover;object-position:50% 25%;background:#0b0d10"></canvas><div class="row" style="padding:10px 14px"><small class="mut sp">Así cae la luz según el grupo de cada una. Es una guía.</small><${Seg} l="Rostro" v=${c} on=${setC} o=${[['sara','Clara'],['samuel','Oscura']]}/></div></div>`}
