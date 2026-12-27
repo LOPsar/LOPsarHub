@@ -154,6 +154,10 @@ export async function guiones(){const q=await F.getDocs(F.query(F.collection(db,
 export async function guion(pid,did){const s=await F.getDoc(F.doc(db,'celtx_projects',pid,'docs',did));if(!s.exists())return[];return(JSON.parse(s.data().json).blocks||[]).map(b=>({t:b.t,x:plano(b.h)})).filter(b=>b.x)}
 const RE=/^(INT\.?\s*\/\s*EXT|I\s*\/\s*E|INT|EXT)[.\s]+(.*)$/i;
 export const escenasDe=bl=>{const o=[];let c=null;for(const b of bl){if(b.t==='scene'){const m=RE.exec(b.x)||[0,'',b.x],q=m[2].split(/\s+[-–—]\s+/),mo=q.length>1?q.pop():'';c={id:uid(),num:String(o.length+1),ie:(m[1]||'').toUpperCase().replace(/\s|\./g,'').replace('I/E','INT/EXT'),lugar:q.join(' - '),momento:mo,desc:'',pers:'',_p:new Set(),_n:0};o.push(c)}else if(c){c._n+=b.x.length;if(b.t==='char')c._p.add(b.x.replace(/\s*\(.*?\)/g,'').trim().toUpperCase());if(b.t==='action'&&!c.desc)c.desc=b.x.slice(0,140)}}return o.map(({_p,_n,...x})=>({...x,pers:[..._p].join(', '),pags:Math.max(1,Math.round(_n/3000*8))}))};
+/** Lee una colección propia que no es del kit (datos de versiones anteriores) */
+export async function coleccion(c){const q=await F.getDocs(F.collection(db,'users',ME.user.uid,c)),o=[];q.forEach(d=>o.push({...d.data(),id:d.id}));return o}
+/** Todo lo de Gear: {inventory,projects,kits} */
+export async function gearTodo(){const s=await F.getDoc(F.doc(db,'users',ME.user.uid));const d=s.exists()?s.data():{};return{inventory:d.inventory||[],projects:d.projects||[],kits:d.kits||[]}}
 export async function gear(){const s=await F.getDoc(F.doc(db,'users',ME.user.uid));return s.exists()?(s.data().inventory||[]):[]}
 export const octavos=n=>{n=num(n);const e=n/8|0,r=n%8;return(e?e+(r?' ':''):'')+(r?r+'/8':'')||'0'};
 export const ROLES=['Dirección','Producción','Asistencia de dirección','Dirección de fotografía','Cámara','Foquista','Segundo de cámara','DIT','Gaffer','Eléctrico','Grip','Sonido','Microfonista','Script','Arte','Utilería','Vestuario','Maquillaje y peinado','Edición','Foto fija','Transporte','Catering','Asistente de producción'];

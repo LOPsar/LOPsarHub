@@ -7,7 +7,7 @@ rodajes:{e:['prep','rodar'],u:['Crea el proyecto con su crew, elenco, días y es
 llamado:{e:['rodar'],u:['Arma la hoja del día con hora por persona', 'Consulta clima y sol del lugar', 'Envía el PDF o un WhatsApp a cada quien', 'Marca quién ya confirmó'],c:['rodajes','locaciones','sol']},
 script:{e:['prep'],u:['Escribe el guion con formato profesional','Haz el desglose y el plan de rodaje','Calcula el presupuesto'],c:['rodajes','ensayo','planos']},
 gear:{e:['prep','rodar'],u:['Lleva el inventario de tu equipo','Arma kits y registra préstamos','Revisa que salga y regrese completo'],c:['gaffer','cotizador']},
-cotizador:{e:['neg'],u:['Calcula cuánto cobrar con viáticos','Mira cuánto te queda de verdad','Genera la cotización y el contrato'],c:['rodajes','cobros','gear']},
+cotizador:{e:['neg'],u:['Elige qué vas a cotizar y ajusta los precios','Mira cuánto te queda de verdad por día','Envía el enlace: el cliente la acepta por WhatsApp','Al aprobarla se crean el rodaje y el cobro'],c:['rodajes','cobros','gear']},
 gastos:{e:['rodar','neg'],u:['Toma foto de la factura y anota el monto', 'Compara contra el presupuesto', 'Mira a quién hay que reembolsar', 'Entrega la liquidación en PDF con las facturas'],c:['rodajes','arte','horas']},
 horas:{e:['rodar','neg'],u:['Marca entrada, comida y salida', 'La app calcula las horas extra', 'Mira la jornada de todos en una línea', 'Imprime el reporte para firmar'],c:['rodajes','gastos']},
 cesiones:{e:['prep','neg'],u:['Mira quién del elenco falta por firmar', 'Elige el documento: imagen, menor, locación o música', 'La persona firma con el dedo', 'Guarda el PDF'],c:['rodajes','casting','locaciones']},
