@@ -13,3 +13,5 @@ export const foto=async(src,rodaje)=>{await listo();return guardarFoto(src,rodaj
 export const fechas=r=>(r.dias||[]).map(d=>d.fecha).filter(Boolean).sort().map(f=>new Date(f+'T12:00').toLocaleDateString('es-CR',{day:'numeric',month:'short'})).join(', ');
 /** Inventario de Gear */
 export const gear=async()=>{await listo();return (await import('./kit.js')).gear()};
+/** Borra un documento propio */
+export const quitar=async(app,id)=>{await listar(app);const d=store.get(app,id);if(d)store.del(app,d)};
