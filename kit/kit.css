@@ -72,6 +72,8 @@ button.k-name{background:none;border:0;cursor:pointer;color:inherit}button.k-nam
 
 /* pestañas que siguen hacia el lado */
 @media(max-width:560px){.tabs{-webkit-mask:linear-gradient(90deg,#000 88%,#0003);mask:linear-gradient(90deg,#000 88%,#0003);padding-right:26px}}
+/* personas del llamado, dos renglones en teléfono */
+@media(max-width:560px){table.t.c.per tr{display:grid;grid-template-columns:30px minmax(0,1fr) 112px;align-items:center;gap:0 6px;padding:9px 6px}table.t.c.per td{padding:2px 0}table.t.c.per td:before{display:none}table.t.c.per td:nth-child(2)>div{padding:0!important}table.t.c.per td:nth-child(4){grid-column:2}table.t.c.per td:nth-child(5){grid-column:1;grid-row:2;justify-content:center}table.t.c.per td:nth-child(6){grid-column:3}table.t.c.per td:nth-child(5) input{accent-color:var(--ok)}}
 /* ejemplo y vacíos */
 .ejem{display:flex;align-items:center;justify-content:center;gap:6px 18px;flex-wrap:wrap;padding:7px 16px;background:#241a08;border-bottom:1px solid #6a4a12;color:#f2dcb4;font-size:14.5px}.ejem b{color:var(--amber)}.ejem .btn{min-height:34px;border-color:var(--amber);color:var(--amber);background:none}
 /* fichas de lista con vista previa */
