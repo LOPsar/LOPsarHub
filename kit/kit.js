@@ -169,7 +169,7 @@ let APP='';
 if(EJ)document.addEventListener('click',e=>{const a=e.target.closest?.('a[href]');if(!a||a.target==='_blank'||a.closest('.ejem'))return;const u=new URL(a.href);if(u.href.startsWith(HUB)&&u.pathname!==new URL(HUB).pathname&&!/\/cotizador\//.test(u.pathname)&&!u.searchParams.has('ejemplo')){u.searchParams.set('ejemplo','');a.href=u.href.replace('ejemplo=','ejemplo')}},true);
 const salirEj=()=>{const u=new URL(location.href);u.searchParams.delete('ejemplo');return u.href};
 const CintaEj=()=>EJ&&html`<div class="ejem"><p><b>Esto es un ejemplo.</b> Toca y cambia lo que quieras: nada se guarda.</p><a class="btn sm" href=${salirEj()}>Usar mis datos</a></div>`;
-export const conEj=id=>!!INFO[id]&&!['cotizador','visor','luces','optica','color','formatos','script','gear','luminaria','editsar','claqueta'].includes(id);
+export const conEj=id=>!!INFO[id]&&!['cotizador','visor','luces','optica','color','formatos','script','gear','luminaria','editsar','claqueta','claqueta2'].includes(id);
 export async function start(id,View,{full,noRod}={}){APP=id;const a=APPS.find(x=>x.id===id);document.title=a.n+' · LOPsar';const root=document.getElementById('app')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'app'}));root.innerHTML='<div class="k-load">Abriendo '+a.n+'…</div>';
  const ic=document.createElement('link');ic.rel='icon';ic.href='data:image/svg+xml,'+encodeURIComponent(icon(id,64).replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"'));document.head.append(ic);{const v=[id,...local('recientes',[]).filter(x=>x!==id)].slice(0,8);setLocal('recientes',v)}
  try{navigator.serviceWorker?.register(HUB+'sw.js')}catch(e){}

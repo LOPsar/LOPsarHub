@@ -37,6 +37,7 @@ color:{e:['fin'],u:['Prueba un LUT sobre tus fotogramas', 'Empieza desde un esti
 formatos:{e:['fin'],u:['Mira qué tapa cada red social', 'Reencuadra a vertical y copia escala y posición', 'Calcula el peso del archivo', 'Suma timecode y revisa entregas'],c:['contenido','subtitulos']},
 festivales:{e:['fin'],u:['Anota convocatorias con fecha límite', 'Mira el año completo en una línea', 'Revisa los requisitos', 'Sigue el resultado de cada envío'],c:['subtitulos','formatos']},
 contenido:{e:['fin'],u:['Planea el mes y arrastra para mover', 'Escribe el texto con conteo', 'Mira qué está atrasado', 'Sigue cada una hasta publicarla'],c:['formatos','prompter']},
+claqueta2:{e:[],u:['Abre tu estudio y consigue clientes','Rueda en primera persona','Descubre qué pasó en el callejón'],c:[]},
 claqueta:{e:[],u:['Abre tu estudio y consigue clientes','Rueda en primera persona','Descubre qué pasó en el callejón'],c:[]}};
 /* rol → apps, en orden de importancia */
 export const ROL=[
