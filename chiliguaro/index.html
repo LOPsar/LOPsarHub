@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Chiliguaro</title><meta property="og:title" content="Chiliguaro"><meta property="og:description" content="Entre, ponga su nombre y a jugar.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Outfit:wght@400;600;700&display=swap">
+<style>
+:root{--red:#d3212f;--ice:#fff1c9;--sun:#ffc629;--ink:#210d12;--b:#ffc629;--c:#210d12}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--b);color:var(--c);font:17px/1.45 Outfit,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,.big{font-family:"Bowlby One",Impact,sans-serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}p{margin:0}
+button,input{font:inherit;color:inherit}
+button{border:0;border-radius:14px;min-height:50px;padding:10px 18px;font-weight:700;cursor:pointer;background:var(--c);color:var(--b);touch-action:manipulation}
+button:active{transform:scale(.97)}button:disabled{opacity:.4}.o{background:transparent;color:inherit;box-shadow:inset 0 0 0 3px var(--c)}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+.in{max-width:760px;margin:auto;padding:0 18px}.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+#net{font-size:14px;font-weight:600;padding:8px 18px;text-align:center;background:var(--ink);color:#fff}
+.top{text-align:center;padding:20px 18px}.top h1{font-size:clamp(34px,10.5vw,58px)}#pic{display:block;width:100%;max-width:380px;margin:8px auto}
+#join{display:flex;gap:8px;max-width:420px;margin:14px auto 0}#join input{flex:1;min-height:54px;border:3px solid var(--ink);border-radius:14px;padding:8px 14px;background:#fff;color:var(--ink);font-size:18px}
+.sec{padding:24px 0;background:var(--red);color:#fff}.sec h2{font-size:27px;margin-bottom:12px}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+#list button{min-height:122px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;padding:14px;border-radius:18px;color:var(--c);background:var(--b);gap:10px}
+#list b{font:400 19px/1.08 "Bowlby One",Impact,sans-serif}#list span{font-weight:600;font-size:15px;line-height:1.25}
+.wh{background:#fff;color:var(--ink);padding:24px 0 36px}.wh h2{font-size:27px}.pl{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:2px solid var(--ice)}.pl b{overflow-wrap:anywhere}.note{font-size:15px;margin-top:16px}
+#game{min-height:calc(100dvh - 38px);display:flex;flex-direction:column}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 16px}.bar button{min-height:44px;font-size:15px;padding:8px 14px}.bar b{font-size:15px;text-align:center}
+#st{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:16px;padding:8px 18px;width:100%;max-width:760px;margin:auto}
+#st .big{font-size:clamp(25px,7.6vw,46px);overflow-wrap:break-word;max-width:100%}.who{font-size:19px;font-weight:700}#st .row button{min-height:58px;font-size:18px;padding:12px 22px}
+.v{border-radius:18px;padding:16px 20px;background:var(--c);color:var(--b);width:100%;max-width:440px;display:grid;gap:10px;justify-items:center}.v p{font:400 24px/1.1 "Bowlby One",Impact,sans-serif}.v button{background:var(--b);color:var(--c)}
+#ros{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;padding:14px 16px 22px}#ros span{border-radius:10px;padding:6px 11px;font-weight:700;font-size:15px;box-shadow:inset 0 0 0 2px var(--c)}#ros .y{background:var(--c);color:var(--b)}
+.card{border:3px solid var(--ink);width:138px;height:190px;border-radius:16px;background:#fff;color:var(--ink);display:grid;place-items:center;align-content:center;font:400 54px/1 "Bowlby One",Impact,sans-serif}.card.r{color:var(--red)}.card small{font:46px/1.1 serif}
+.gl{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;max-width:330px}.gl button{background:#0003;padding:6px;width:84px}.gl button:disabled{opacity:.3}.gl button.x{opacity:.12}.gl svg{width:56px;display:block;margin:auto}
+.trk{width:100%;display:grid;gap:12px}.trk div{background:#fff3;border-radius:12px;height:54px;position:relative;border-right:8px solid var(--c)}.trk b{position:absolute;left:0;top:0;height:54px;width:54px;border-radius:12px;background:#fff;display:grid;place-items:center;font:36px/1 serif;color:var(--ink);transition:left .3s}.r{color:var(--red)!important}
+.dice{display:flex;gap:16px}.dice svg{width:100px}#tap{position:fixed;inset:0;border-radius:0;background:#d3212f;color:#fff;font:400 40px/1.1 "Bowlby One",Impact,sans-serif;z-index:5}#tap.on{background:#1f9d4d}
+.bomb{width:160px;animation:t .5s infinite alternate}@keyframes t{to{transform:scale(1.1) rotate(4deg)}}
+#wheel{width:min(290px,76vw);transition:transform 3.2s cubic-bezier(.12,.7,.1,1)}.pin{width:0;border:14px solid transparent;border-top:24px solid var(--ink);margin-bottom:-28px;z-index:1}
+#water{position:fixed;inset:0;background:#c9ecf4;color:var(--ink);display:grid;place-content:center;justify-items:center;text-align:center;gap:18px;padding:24px;z-index:9;--c:#210d12;--b:#fff}#water .big{font-size:40px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div id="net" aria-live="polite">Conectando…</div>
+<div id="home"><header class="in top"><h1>Chiliguaro</h1>
+<svg id="pic" viewBox="0 0 400 250" role="img" aria-label="Pichel de chiliguaro con copitas servidas">
+<path d="M262 78Q330 72 326 128Q322 178 254 176" fill="none" stroke="#fff" stroke-width="16"/>
+<path d="M128 30H272L258 206Q256 216 246 216H154Q144 216 142 206Z" fill="#fff"/>
+<path d="M133 66H267L255 200Q254 206 247 206H153Q146 206 145 200Z" fill="#d3212f"/>
+<path d="M133 66H267L265 88Q232 100 200 86T135 90Z" fill="#ef4a3c"/>
+<circle cx="172" cy="112" r="21" fill="#7cb518"/><circle cx="172" cy="112" r="16" fill="#d9f2a0"/><path d="M172 96V128M156 112H188M161 101L183 123M183 101L161 123" stroke="#7cb518" stroke-width="3"/>
+<path d="M214 104Q246 112 236 150Q232 126 210 116Z" fill="#8f0f1c"/><path d="M214 104Q206 98 208 90" fill="none" stroke="#3d7a1f" stroke-width="5" stroke-linecap="round"/>
+<text id="num" x="200" y="186" text-anchor="middle" font-family="'Bowlby One',Impact" font-size="42" fill="#fff">0</text>
+<g id="cop"></g><rect x="0" y="236" width="400" height="8" rx="4" fill="#210d12"/></svg>
+
+<p id="tot" class="who">Chiliguaros servidos hoy</p>
+<form id="join"><input id="nm" maxlength="14" placeholder="Su nombre" aria-label="Su nombre" autocomplete="off"><button>Entrar</button></form>
+<div class="row" id="inv" style="margin-top:14px" hidden><button id="share">Invitar</button><button id="copy" class="o">Copiar link</button></div></header>
+<section class="sec" id="gs" hidden><div class="in"><h2>¿A qué jugamos?</h2><p style="margin-bottom:14px">El que toque un juego lo abre en todos los teléfonos.</p><div id="list"></div></div></section>
+<section class="wh"><div class="in"><h2>La mesa</h2><div id="ppl"></div><p class="note">Todo vale también con agua o fresco, y cualquiera puede decir «paso». Después de un chiliguaro completo quedan 20 minutos de protección: si le toca otro, es de agua. El que tomó no maneja.</p></div></section></div>
+<main id="game" hidden><div class="bar"><button id="exit">Juegos</button><b id="gt"></b><button id="skip" class="o">Saltar</button></div><div id="st" aria-live="polite"></div><div id="ros"></div></main>
+<div id="water" hidden role="dialog" aria-modal="true" aria-label="Pausa de agua"><p class="big">Ronda de agua</p><p>Todos un vaso, y algo de boquear.</p><button id="wok">Listo, sigamos</button></div>
+<script src="mqtt.min.js"></script>
+<script>
+{
+const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
+const $=i=>document.getElementById(i),rnd=n=>Math.random()*n|0,R=a=>a[rnd(a.length)],esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),mix=a=>{a=[...a];for(let i=a.length;i>1;){const j=rnd(i--);[a[i],a[j]]=[a[j],a[i]]}return a},id=n=>Array.from({length:n},()=>R([...'abcdefghjkmnpqrstuvwxyz23456789'])).join('');
+let room=location.hash.slice(1).toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0,24);if(room.length<4){room='sala-'+id(6);history.replaceState(null,'','#'+room)}
+addEventListener('hashchange',()=>location.reload());
+const ls=(k,v)=>{try{return v===undefined?JSON.parse(localStorage.getItem('chg-'+k)):localStorage.setItem('chg-'+k,JSON.stringify(v))}catch{return null}};
+let pid=ls('id');if(!pid)ls('id',pid=id(10));
+let my=ls('p-'+room)||{n:'',s:0,k:0,z:0,r:-1,a:null,ms:0,j:Date.now()},st={v:0,by:'',g:'',r:0,ph:0},P={},key='',tm=[],ac;
+const later=(f,ms)=>tm.push(setTimeout(f,ms)),stop=()=>{tm.forEach(clearTimeout);tm=[]};
+const beep=(f,d,t='square')=>{try{ac??=new AudioContext;const o=ac.createOscillator(),g=ac.createGain();o.type=t;o.frequency.value=f;g.gain.value=.1;g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch{}},buzz=x=>{try{navigator.vibrate?.(x)}catch{}};
+
+/* conexión: dos servidores públicos a la vez; vale el estado con versión más alta */
+const base='chiliguaro-lp1/'+room+'/',CL=[];
+const o={qos:1,retain:true,properties:{messageExpiryInterval:43200}};
+const pub=(t,d)=>CL.forEach(c=>c.connected&&c.publish(base+t,JSON.stringify(d),o));
+const pubMe=()=>{ls('p-'+room,my);if(my.n)pub('p/'+pid,my)};
+const net=()=>{const on=CL.some(c=>c.connected);$('net').textContent=on?(my.n?'Conectado como '+my.n:'Conectado. Ponga su nombre para entrar'):'Conectando…'};
+const newer=(a,b)=>a.v>b.v||a.v==b.v&&a.by>b.by;
+for(const u of BROKERS){const c=mqtt.connect(u,{protocolVersion:5,clientId:'chg_'+id(12),reconnectPeriod:2000,connectTimeout:9000,keepalive:30});CL.push(c);
+c.on('connect',()=>{c.subscribe(base+'#',{qos:1},()=>{setTimeout(()=>{pubMe();if(st.v)c.publish(base+'s',JSON.stringify(st),o)},900)});net()});
+c.on('close',net);c.on('error',()=>{});
+c.on('message',(t,m)=>{let d;try{d=JSON.parse(m)}catch{return}if(!d||typeof d!='object')return;t=t.slice(base.length);
+if(t=='s'){if(typeof d.v=='number'&&typeof d.by=='string'&&(d.g===''||GM[d.g])&&newer(d,st)){st=d;draw()}}
+else if(t.startsWith('p/')){const i=t.slice(2);if(i!=pid&&/^[a-z0-9]{10}$/.test(i)&&typeof d.n=='string'){P[i]={n:d.n.slice(0,14),s:+d.s||0,k:+d.k||0,r:d.r,a:d.a,ms:+d.ms||0,j:+d.j||0,seen:Date.now()};people();check()}}})}
+setInterval(()=>{pubMe();people();check()},12000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){pubMe();draw()}});
+const all=()=>({...P,...(my.n?{[pid]:{...my,seen:Date.now()}}:{})});
+const ids=()=>{const a=all();return Object.keys(a).filter(i=>Date.now()-a[i].seen<45000).sort((x,y)=>a[x].j-a[y].j||(x<y?-1:1))};
+const nm=i=>esc(all()[i]?.n||'Alguien'),names=a=>a.map(nm).join(', ').replace(/, ([^,]*)$/,' y $1');
+const set=p=>{st={...st,...p,v:st.v+1,by:pid};pub('s',st);draw()};
+const nxt=i=>{const a=ids();return a[(a.indexOf(i)+1)%a.length]};
+const ans=(a,ms=0)=>{my={...my,r:st.r,a,ms};pubMe();draw();check()};
+const did=()=>my.r===st.r&&my.a!==null;
+const res=()=>{const a=all(),o={};for(const i in a)if(a[i].r===st.r&&a[i].a!==null&&a[i].a!==undefined)o[i]=a[i];return o};
+const pick=g=>{const n=D[g].length;let u=(st.u?.[g]||[]);if(u.length>=n)u=[];const l=[...Array(n).keys()].filter(i=>!u.includes(i)),i=R(l);return{i,u:{...st.u,[g]:[...u,i]}}};
+const start=g=>{const same=st.g==g,b={g,r:st.r+1,ph:0,d:null,pl:ids(),t:st.t?nxt(st.t):R(ids()),u:st.u||{},w:(st.r+1)%10==0};st={v:st.v,by:st.by,...(same?{ck:st.ck,ry:st.ry,c:st.c}:{}),u:b.u};set({...b,...GM[g].init?.(b)})};
+
+const D={
+nunca:['me he dormido en una fiesta','le he escrito a un ex con sorbos encima','he mentido para no salir','he revisado el celular de otra persona','me he caído en público y fingí que nada','he stalkeado a alguien hasta fotos de hace años','he dicho «ya voy llegando» estando en la casa','he llorado con una película animada','he mandado un mensaje a la persona equivocada','he perdido el celular en una fiesta','he llegado a clases o al brete de goma','me he reído en un momento muy serio','he fingido conocer a alguien que me saludó','he comido algo del suelo','he besado a alguien de este grupo','he hablado mal de alguien y estaba detrás','me han echado de un lugar','he cantado karaoke dando pena','me ha gustado el ex de un amigo o amiga','he dejado a alguien en visto a propósito','he fingido estar enfermo para faltar','me he tomado la birra de otra persona','he borrado una historia por falta de likes','he bailado encima de una mesa o silla','he tenido un crush con un profe','he regalado algo que me regalaron','he dicho «te amo» sin sentirlo','he ido a un concierto solo','he vomitado en un carro ajeno','he tenido cuenta falsa en redes','me he quedado sin plata a mitad de la fiesta','he hecho un «ghosting»','me han hecho un «ghosting»','he inventado una excusa absurda y me creyeron','he entrado al baño equivocado','he olvidado el nombre de alguien con quien salí','me he metido a una poza o al mar de noche','he prometido no volver a tomar'],
+prob:['quedarse dormido primero hoy','hacerse famoso por una tontera','perder el celular esta noche','escribirle a su ex hoy','casarse primero','llorar viendo una película','terminar viviendo en otro país','llegar tarde a su propia boda','gastarse la plata en algo inútil','pelearse con un desconocido por fútbol','olvidar un cumpleaños','sobrevivir a un apocalipsis zombi','morir de primero en una película de terror','ganar un reality','hacerse millonario','contar un secreto sin querer','pedir comida a las 3 de la mañana','hablar dormido','enamorarse en una semana','quedar atrapado en un ascensor','adoptar diez perros','volverse influencer','decir «la última» y quedarse hasta el final','bailar sin música','hacer reír en un funeral','creerse una noticia falsa','ser infiltrado de la policía','perderse con el mapa en la mano','caerle mal a la suegra','cantar más duro en el karaoke'],
+verdad:['¿Cuál fue su peor cita?','¿Qué es lo más vergonzoso que tiene en el celular?','¿Quién del grupo le cayó mal al principio?','¿Cuál es la última mentira que dijo?','¿Qué haría si fuera invisible una hora?','¿Cuál es su gusto culposo más penoso?','¿Quién de aquí daría el peor consejo de amor?','¿Qué es lo más caro que ha roto?','¿Qué fue lo último que buscó en internet?','¿Cuál apodo odiaba?','¿Qué cosa hace solo cuando nadie lo ve?','¿A quién del grupo llamaría desde la cárcel?','¿Qué es lo más loco que ha hecho por alguien que le gustaba?','¿Cuál es su peor borrachera?','¿Qué secreto de niñez sus papás todavía no saben?','¿Qué celebridad le gusta y le da pena admitirlo?','¿Cuál de los presentes viste mejor?','¿Qué es lo más tonto por lo que ha llorado?'],
+reto:['Imite a alguien del grupo hasta que adivinen quién es','Hable con acento español durante dos rondas','Baile 20 segundos sin música','Muestre la última foto de su galería, o tome 2','Cuente un chiste; si nadie se ríe, tome 2','Narre lo que pasa en la mesa como partido de fútbol','Cante el coro de una canción a todo pulmón, o tome 2','Haga un brindis dramático por la persona de su derecha','Diga el abecedario al revés hasta donde llegue','Hable sin decir la letra «s» hasta su próximo turno','Deje que el grupo le escoja un apodo por el resto de la noche','Haga su mejor cara de foto de cédula por 15 segundos','Actúe una escena de telenovela con quien tenga a la izquierda','Haga una pasarela cruzando el cuarto','Diga un trabalenguas tres veces seguidas','Venda el chiliguaro que tiene en la mano como en un anuncio','Diga algo bueno de cada persona de la mesa','Mantenga el equilibrio en un pie 30 segundos'],
+bomba:['Marcas de birra','Cantones de Costa Rica','Playas de Costa Rica','Cosas que hay en una pulpería','Excusas para llegar tarde','Películas de terror','Frutas','Cosas que uno lleva a la playa','Cantantes de reguetón','Países de Europa','Boquitas de bar','Razones para terminar con alguien','Cosas que se pierden en una fiesta','Volcanes, ríos o cerros ticos','Personajes de caricaturas','Palabras muy ticas','Marcas de carros','Videojuegos','Cosas que huelen mal','Equipos de fútbol','Instrumentos musicales','Cosas que hay en un set de grabación','Nombres con M','Sabores de helado'],
+imp:['Playa','Chifrijo','Karaoke','Aeropuerto','Boda','Gimnasio','Semana Santa','Volcán','Bus','Cine','Hospital','Gallo pinto','Discoteca','Supermercado','Tamal','Concierto','Estadio','Universidad','Piscina','Ascensor','Violín','Terremoto','Perezoso','Tatuaje','Guaro','Camping','Dentista','Navidad','Suegra','Taxi','Museo','Pizza','Circo','Zoológico','Cementerio'],
+pref:['No volver a tomar birra|No volver a comer pizza','Leer mentes|Ser invisible','Vivir en la playa|Vivir en la montaña','Siempre frío|Siempre calor','Un año sin celular|Un año sin salir de fiesta','Que lean sus chats|Que vean su galería','Ir al pasado|Ir al futuro','Hablar solo cantando|Caminar solo bailando','Ser famoso y pobre|Ser desconocido y millonario','Encontrarse al ex hoy|Encontrarse al jefe hoy','Perder la billetera|Perder el celular','No dormir hoy|No comer mañana','Pelear con un ganso|Pelear con diez pollitos furiosos','Oler a pescado|Oír reguetón viejo todo el día','Decir siempre la verdad|Mentir siempre','Karaoke solo|Bailar solo frente a todos','Una semana sin bañarse|Una semana sin lavarse los dientes','Saber cuándo muere|Saber cómo muere','Chifrijo para siempre|Ceviche para siempre','Goma todos los lunes|Trabajar todos los domingos'],
+triv:['¿En qué año se abolió el ejército en Costa Rica?|1948|1921|1968','¿Cuál es el cerro más alto de Costa Rica?|Chirripó|Cerro de la Muerte|Turrialba','¿Cuál es el ave nacional?|Yigüirro|Quetzal|Lapa roja','¿Cuál es la flor nacional?|Guaria morada|Orquídea blanca|Heliconia','¿En qué Mundial llegó la Sele a cuartos de final?|Brasil 2014|Italia 1990|Alemania 2006','¿Cuál fue la capital antes de San José?|Cartago|Heredia|Alajuela','¿Cuál es la provincia más grande?|Puntarenas|Guanacaste|Limón','¿Cuál es la provincia más pequeña?|Heredia|Cartago|San José','¿Quién quemó el mesón en 1856?|Juan Santamaría|Juanito Mora|Tomás Guardia','¿Quién ganó el primer oro olímpico tico?|Claudia Poll|Silvia Poll|Hanna Gabriels','¿En qué océano está la Isla del Coco?|Pacífico|Atlántico|Índico','¿Qué se celebra el 25 de julio?|La Anexión de Nicoya|La Independencia|El Día de la Madre','¿Cuántos corazones tiene un pulpo?|3|1|8','¿Cuál es la capital de Australia?|Canberra|Sídney|Melbourne','¿Cuántas cuerdas tiene un violín?|4|5|6','¿Cuántos huesos tiene un adulto?|206|186|256','¿Cuál es el planeta más grande del sistema solar?|Júpiter|Saturno|Neptuno','¿Quién dirigió Titanic?|James Cameron|Steven Spielberg|Ridley Scott','¿Qué metal tiene el símbolo Au?|Oro|Plata|Aluminio','¿Cuál es el país más grande del mundo?|Rusia|Canadá|China','¿De qué se hace el tequila?|Agave|Caña|Maíz','¿Cuántos segundos tiene una hora?|3600|6000|2400','¿Cuál es el animal terrestre más rápido?|Guepardo|León|Caballo','¿Quién pintó la Mona Lisa?|Leonardo da Vinci|Miguel Ángel|Rafael'],
+cast:['¡Chiliguaro!','Regala un chiliguaro a alguien','Chiliguaro junto con quien escoja','Toma 1 sorbo','Toma 2 sorbos','Reparte 2 sorbos','Reparte 3 sorbos','Se salva','Brinda con la persona de la derecha','Escoge a alguien y brindan','Todos toman menos esta persona','Pone una regla para la mesa','Hace un reto que escoja el grupo','Toma un vaso de agua','Le sirve la próxima ronda a la mesa']};
+const K={A:['Cascada','Todos dan un sorbo; cada quien para cuando para el anterior.'],2:['Usted','Escoja a alguien para que tome 1.'],3:['Yo','Tome 1 sorbo.'],4:['Al piso','El último en tocar el piso toma.'],5:['Pulgar maestro','Cuando ponga el pulgar en la mesa, el último en copiarlo toma.'],6:['Brindis','Todos toman 1.'],7:['Al cielo','El último en levantar la mano toma.'],8:['Compañero','Escoja a alguien: hasta su próximo turno toman juntos.'],9:['Rima','Diga una palabra; van rimando y el que falle toma.'],10:['Categoría','Diga un tema; el que se quede sin respuesta toma.'],J:['Regla nueva','Invente una regla. El que la rompa toma.'],Q:['Preguntas','Solo se responde con otra pregunta; el que falle toma.'],K:['Rey','Reparta 2 sorbos. ']};
+
+
+const T={2:'¡Chiliguaro!',3:'Toma 1',4:'Reparte 1',5:'Toma el de la izquierda',6:'Se salva',7:'¡Todos toman 1!',8:'Toma el de la derecha',9:'Reparte 2',10:'Inventa una regla',11:'Toma 2',12:'¡Regala un chiliguaro!'},U='♥♠♦♣',VAL=['A',2,3,4,5,6,7,8,9,10,'J','Q','K'];
+const w=t=>`<p class="who">${t}</p>`,big=t=>`<p class="big">${t}</p>`,face=c=>`<div class="card ${(c/13|0)%2?'':'r'}">${VAL[c%13]}<small>${U[c/13|0]}\uFE0E</small></div>`;
+const trk=()=>'<div class="trk">'+[...U].map((u,i)=>`<div><b class="${i%2?'':'r'}">${u}\uFE0E</b></div>`).join('')+'</div>';
+const die=k=>'<svg viewBox="0 0 90 90"><rect x="3" y="3" width="84" height="84" rx="18" fill="#fff"/>'+[[],[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]][k].map(i=>`<circle cx="${22+i%3*23}" cy="${22+(i/3|0)*23}" r="8" fill="#210d12"/>`).join('')+'</svg>';
+const CUP='<svg viewBox="0 0 60 66"><path d="M8 6H52L45 60H15Z" fill="#fff"/><path d="M10 20H50L45 60H15Z" fill="#d3212f"/></svg>',BOMB='<svg class="bomb" viewBox="0 0 120 120"><path d="M80 34Q92 8 108 18" fill="none" stroke="#210d12" stroke-width="6"/><circle cx="109" cy="17" r="9" fill="#ffc629"/><rect x="66" y="26" width="24" height="18" rx="4" fill="#210d12" transform="rotate(38 78 35)"/><circle cx="54" cy="70" r="42" fill="#210d12"/></svg>';
+
+const GM={
+nunca:{init:()=>pick('nunca'),q:()=>w('Yo nunca nunca…')+big(D.nunca[st.i]),b:()=>[['Yo sí',1],['Yo nunca',0]],
+ calc(a){const y=Object.keys(a).filter(i=>a[i].a===1);return{h:y.length?names(y):'Nadie',x:y.length?(y.length==1?'Sí lo ha hecho. ¡Que cuente!':'Sí lo han hecho.'):'Puros santos en esta mesa.',d:dr(y,y.length==1?'C':1)}}},
+prob:{init:()=>pick('prob'),q:()=>w('¿Quién es más probable que termine por…')+big(D.prob[st.i]+'?'),b:()=>ids().map(i=>[nm(i),i]),calc:a=>vote(a,'')},
+imp:{min:3,init:b=>({...pick('imp'),bad:R(b.pl)}),q:()=>st.pl.includes(pid)?w('Solo para sus ojos')+big(st.bad==pid?'Usted es el impostor':D.imp[st.i])+w('Den una palabra de pista cada uno, dos vueltas. Después voten aquí:'):big('Ya empezó')+w('Entra en la próxima.'),b:()=>st.pl.includes(pid)?st.pl.filter(i=>i!=pid).map(i=>[nm(i),i]):[],
+ calc(a){const m=top(a),win=m.length==1&&m[0]==st.bad;return{h:'Era '+nm(st.bad),x:'La palabra: '+D.imp[st.i]+'. '+(win?'¡Lo descubrieron!':'Se salió con la suya.'),d:win?dr([st.bad],'C'):dr(st.pl.filter(i=>i!=st.bad),1)}}},
+pref:{init:()=>pick('pref'),q:()=>w('¿Qué prefiere?')+big(D.pref[st.i].split('|').join('<br>o<br>')),b:()=>D.pref[st.i].split('|').map((x,i)=>[x,i]),
+ calc(a){const k=[0,1].map(n=>Object.keys(a).filter(i=>a[i].a===n)),o=D.pref[st.i].split('|'),m=k[0].length==k[1].length?null:k[0].length<k[1].length?0:1;return{h:k[0].length+' contra '+k[1].length,x:o.map((q,i)=>q+': '+(names(k[i])||'nadie')).join('. '),d:m===null||!k[m].length?{}:dr(k[m],k[m].length==1?'C':1)}}},
+triv:{init:()=>({...pick('triv'),o:mix([1,2,3])}),q:()=>big(D.triv[st.i].split('|')[0]),b:()=>st.o.map(k=>[D.triv[st.i].split('|')[k],k]),
+ calc(a){const f=Object.keys(a).filter(i=>a[i].a!==1),g=Object.keys(a).filter(i=>a[i].a===1).sort((x,y)=>a[x].ms-a[y].ms);return{h:D.triv[st.i].split('|')[1],x:g.length?'El más rápido fue '+nm(g[0])+': reparte 2 sorbos.':'Nadie la pegó.',d:dr(f,1)}}},
+cara:{q:()=>big('¿Cara o cruz?')+w('El que falle toma. Si falla uno solo, chiliguaro completo.'),b:()=>[['Cara',0],['Cruz',1]],calc(a){const c=rnd(2),f=Object.keys(a).filter(i=>a[i].a!==c);return{h:'Salió '+['cara','cruz'][c],x:f.length?'Fallaron: '+names(f)+'.':'¡Todos acertaron!',d:dr(f,f.length==1?'C':1)}}},
+mm:{init:()=>({c:st.c??rnd(52)}),q:()=>w('La próxima carta, ¿es mayor o menor?')+face(st.c)+w('El as es la más baja.'),b:()=>[['Mayor',1],['Menor',0]],calc(a){let n;do n=rnd(52);while(n==st.c);const x=n%13-st.c%13,f=x?Object.keys(a).filter(i=>a[i].a!==(x>0?1:0)):[];return{c:n,f:face(n),h:!x?'¡Empate!':x>0?'Es mayor':'Es menor',x:f.length?'Fallaron: '+names(f)+'.':'Se salvan todos.',d:dr(f,f.length==1?'C':1)}}},
+refl:{init:()=>({wt:2500+rnd(4500)}),q:()=>w('Cuando se ponga verde, toque la pantalla.')+big('El más lento, chiliguaro'),b:()=>[],
+ run(){if(did())return;const b=document.createElement('button');b.id='tap';b.textContent='Espere…';$('st').append(b);let t0=0;later(()=>{b.className='on';b.textContent='¡YA!';t0=performance.now();buzz(80)},st.wt);b.onpointerdown=()=>{stop();ans(t0?1:-1,t0?Math.round(performance.now()-t0):0)}},
+ calc(a){const k=Object.keys(a),e=k.filter(i=>a[i].a===-1),g=k.filter(i=>a[i].a===1).sort((x,y)=>a[x].ms-a[y].ms);return{h:g.length?'Más rápido: '+nm(g[0]):'Nadie llegó al verde',x:g.map(i=>nm(i)+' '+a[i].ms+' ms').join(', ')+(e.length?'. Se adelantó: '+names(e):''),d:e.length?dr(e,'C'):g.length>1?dr([g.at(-1)],'C'):{}}}},
+cab:{q:()=>big('Hagan sus apuestas')+trk()+w('Escoja un caballo'),b:()=>[...U].map((u,i)=>[`<span style="font:32px/1 serif">${u}\uFE0E</span>`,i]),
+ calc(a){const p=[0,0,0,0],sq=[];let k;do{k=rnd(4);p[k]++;sq.push(k)}while(p[k]<8);const m=Math.min(...p),z=R([0,1,2,3].filter(i=>p[i]==m)),of=n=>Object.keys(a).filter(i=>a[i].a===n);return{sq,h:'Gana '+U[k]+'\uFE0E',x:(of(k).length?names(of(k))+': repartan 2 sorbos. ':'Nadie le apostó. ')+'Último: '+U[z]+'\uFE0E.',d:dr(of(z),'C')}},
+ anim(done){$('st').innerHTML=big('¡Corren!')+trk();const e=$('st').querySelectorAll('.trk b'),p=[0,0,0,0];st.sq.forEach((k,i)=>later(()=>{p[k]++;e[k].style.left=`calc((100% - 54px)*${p[k]/8})`;beep(200+k*60,.05)},400+i*230));later(done,1300+st.sq.length*230)}},
+rul:{turn:1,q:()=>wheel(ids())+w('¿A quién le toca?'),b:()=>[],mine:()=>[['Girar',()=>{const l=ids(),k=rnd(l.length),i=rnd(D.cast.length),x=D.cast[i];set({ph:1,l,k,f2:Math.random(),h:nm(l[k]),x,d:/^¡?Chiliguaro/.test(x)?dr([l[k]],'C'):/^Toma 1 s/.test(x)?dr([l[k]],1):/^Toma 2/.test(x)?dr([l[k]],2):/^Todos toman/.test(x)?dr(l.filter(q=>q!=l[k]),1):{}})}]],
+ anim(done){$('st').innerHTML=wheel(st.l);const a=360/st.l.length;later(()=>$('wheel').style.transform=`rotate(${2160-(st.k*a+a*(.2+st.f2*.6))}deg)`,60);later(done,3600)}},
+bomba:{init:b=>({...pick('bomba'),h1:b.t,rem:15000+rnd(30000)}),q:()=>st.ph?st.h1==pid?w(D.bomba[st.i])+BOMB+big('¡La tiene usted!')+w('Diga uno, sin repetir, y pásela'):w(D.bomba[st.i])+big('La tiene '+nm(st.h1)):big(D.bomba[st.i])+w('La bomba salta de teléfono en teléfono. Al que le explote, chiliguaro.'),b:()=>[],
+ mine:()=>st.ph?null:[['Encender la bomba',()=>set({ph:.5})]],any:1,
+ run(){if(st.ph!=.5||st.h1!=pid)return;const e=Date.now()+st.rem;buzz(120);const f=()=>{const l=e-Date.now();if(l<=0){beep(70,1,'sawtooth');buzz([300,80,500]);return set({ph:1,h:'¡PUM!',x:'Le explotó a '+nm(pid)+'.',d:dr([pid],'C')})}beep(620,.06);later(f,Math.min(l,l<8e3?300:700))};f();btn([['Pasar la bomba',()=>{stop();const o=ids().filter(i=>i!=pid);if(o.length)set({h1:R(o),rem:Math.max(400,e-Date.now())})}]])}},
+vr:{turn:1,q:()=>w('Le toca a')+big(nm(st.t)),b:()=>[],mine:()=>[['Verdad','verdad'],['Reto','reto']].map(([l,k])=>[l,()=>{const p=pick(k);set({ph:.5,k,i:p.i,u:p.u})}]),
+ mid:()=>w(nm(st.t))+big(D[st.k][st.i]),midb:()=>[['Cumplido',()=>set({ph:1,h:'¡Cumplió!',x:nm(st.t)+' reparte 1 sorbo.',d:{}})],['No me animo',()=>set({ph:1,h:'No se animó',x:'',d:dr([st.t],1)})]]},
+copa:{turn:1,init:()=>st.ck?.length?{ck:st.ck,ry:st.ry||0}:{ck:mix([...Array(52).keys()]),ry:0},q:()=>w('Saca carta')+big(nm(st.t))+w('Quedan '+st.ck.length+' cartas'),b:()=>[],
+ mine:()=>[['Sacar carta',()=>{const ck=[...st.ck],c=ck.pop(),v=VAL[c%13],ry=st.ry+(v=='K'),l=ids(),z=v=='K'&&ry==4;set({ph:1,ck,ry,f:face(c),h:z?'¡Cuarto rey!':K[v][0],x:z?'Chiliguaro para '+nm(st.t)+' y todos brindan.':K[v][1]+(v=='K'?' Van '+ry+' de 4 reyes.':''),d:z?{...dr(l,1),[st.t]:'C'}:v==3?dr([st.t],1):v==6?dr(l,1):{}})}]]},
+dados:{turn:1,q:()=>w('Tira los dados')+big(nm(st.t)),b:()=>[],mine:()=>[['Tirar',()=>{const a=1+rnd(6),b=1+rnd(6),n=a+b;set({ph:1,f:'<div class="dice">'+die(a)+die(b)+'</div>',h:T[n],x:nm(st.t)+' sacó '+n+'.',d:n==2?dr([st.t],'C'):n==3?dr([st.t],1):n==11?dr([st.t],2):n==7?dr(ids(),1):{}})}]]},
+rusa:{turn:1,init:b=>({n:Math.max(6,b.pl.length+1),out:[],bd:rnd(Math.max(6,b.pl.length+1))}),q:()=>w(st.out.length?'Se salvó. Ahora le toca a':'Le toca a')+big(nm(st.t))+'<div class="gl">'+Array.from({length:st.n},(_,i)=>`<button data-k="${i}" class="${st.out.includes(i)?'x':''}" ${st.t!=pid||st.out.includes(i)?'disabled':''} aria-label="Copita ${i+1}">${CUP}</button>`).join('')+'</div>'+(st.t==pid?w('Escoja una copita'):''),b:()=>[],
+ run(){const e=$('st').querySelector('.gl');if(e&&st.t==pid)e.onclick=x=>{const b=x.target.closest('button');if(!b||b.disabled)return;const k=+b.dataset.k;e.onclick=null;k==st.bd?set({ph:1,h:'¡Le tocó!',x:nm(st.t)+' escogió la copita cargada.',d:dr([st.t],'C')}):set({out:[...st.out,k],t:nxt(st.t)})}}}
+};
+const G=[['nunca','Yo nunca nunca','El que sí, toma','#ffc629','#210d12'],['prob','¿Quién es más probable?','Voten en secreto','#16324f','#fff'],['imp','El impostor','Uno no sabe la palabra','#210d12','#ffc629'],['bomba','La bomba','Salta de cel en cel','#ff7a1a','#210d12'],['vr','Verdad o reto','O se anima, o toma','#ef6a9a','#210d12'],['copa','La copa del rey','Cada carta, una regla','#fff','#210d12'],['mm','Mayor o menor','Adivine la carta','#0f625c','#fff'],['rul','La ruleta','Que decida la suerte','#8fd3e8','#210d12'],['rusa','Ruleta rusa','Una copita va cargada','#a3101d','#fff'],['cab','Carrera de caballos','Apueste a un palo','#1a6b36','#fff'],['refl','Reflejos','El más lento, chiliguaro','#ffc629','#210d12'],['dados','Los dados','Tire y obedezca','#5b2a86','#fff'],['triv','Trivia','Si falla, toma','#ff7a1a','#210d12'],['pref','¿Qué prefiere?','La minoría toma','#ef6a9a','#210d12'],['cara','Cara o chiliguaro','Todos a la vez','#16324f','#fff']];
+
+function dr(l,x){return Object.fromEntries(l.map(i=>[i,x]))}
+function top(a){const c={};for(const i in a)c[a[i].a]=(c[a[i].a]||0)+1;const m=Math.max(0,...Object.values(c));return Object.keys(c).filter(k=>c[k]==m)}
+function vote(a){const m=top(a),n=Object.values(a).filter(x=>x.a==m[0]).length;return{h:names(m)||'Nadie',x:n+(n==1?' voto':' votos')+(m.length>1?' cada uno':''),d:dr(m,n*2>Object.keys(a).length?'C':1)}}
+function wheel(l){const N=l.length,C=['#d3212f','#ffc629','#16324f','#ff7a1a','#14746f','#ef6a9a','#fff'],Q=['#fff','#210d12','#fff','#210d12','#fff','#210d12','#210d12'],a=360/N,pt=d=>{d=(d-90)*Math.PI/180;return 150+146*Math.cos(d)+' '+(150+146*Math.sin(d))};return '<div class="pin"></div><svg id="wheel" viewBox="0 0 300 300">'+l.map((p,i)=>`<path d="M150 150L${pt(i*a)}A146 146 0 ${a>180?1:0} 1 ${pt((i+1)*a-(N<2?.1:0))}Z" fill="${C[i%7]}"/><text transform="rotate(${i*a+a/2-90} 150 150)" x="284" y="156" text-anchor="end" font-family="Outfit,sans-serif" font-weight="700" font-size="17" fill="${Q[i%7]}">${nm(p)}</text>`).join('')+'<circle cx="150" cy="150" r="146" fill="none" stroke="#210d12" stroke-width="7"/><circle cx="150" cy="150" r="17" fill="#210d12"/></svg>'}
+function btn(b){const e=document.createElement('div');e.className='row';b.forEach(([l,f],i)=>{const x=document.createElement('button');x.innerHTML=l;if(b.length==2&&i)x.className='o';x.disabled=true;setTimeout(()=>x.disabled=false,350);x.onclick=f;e.append(x)});$('st').append(e)}
+let t0=0;
+function draw(){const g=GM[st.g],on=!!g&&!!my.n;$('home').hidden=on;$('game').hidden=!on;
+if(!on){stop();key='';document.body.style.cssText='';people();return}
+const k=st.v+st.by+did();people();if(k==key)return;key=k;stop();
+const m=G.find(x=>x[0]==st.g);document.body.style.cssText=`--b:${m[3]};--c:${m[4]}`;$('gt').textContent=m[1];
+if(st.w&&!st.ph&&ls('w')!=room+st.r){ls('w',room+st.r);$('water').hidden=false}
+if(st.ph===1){const show=()=>{const v=st.d?.[pid];$('st').innerHTML=(st.f||'')+big(st.h)+(st.x?w(st.x):'')+(v?`<div class="v"><p></p></div>`:Object.keys(st.d||{}).length?w('Usted se salvó. Toma: '+names(Object.keys(st.d))):'');if(v){buzz(200);const pr=v=='C'&&Date.now()-my.z<12e5,e=$('st').querySelector('.v');e.firstChild.textContent=pr?'Le toca, pero de agua':v=='C'?'¡Chiliguaro para usted!':'Le toca '+(v==2?'2 sorbos':'1 sorbo');if(ls('dr')!=room+st.r){const b=document.createElement('button');b.textContent='Ya tomé';b.onclick=()=>{ls('dr',room+st.r);if(v=='C'&&!pr){my.k++;my.z=Date.now()}else if(!pr)my.s+=+v;pubMe();b.remove();people()};e.append(b)}}
+btn([['Otra ronda',()=>start(st.g)]])};g.anim&&!(ls('an')==room+st.r)?(ls('an',room+st.r),g.anim(show)):show();return}
+if(g.mid&&st.ph==.5){$('st').innerHTML=g.mid();if(st.t==pid)btn(g.midb());return}
+$('st').innerHTML=g.q();const b=g.b();t0=performance.now();
+if(b.length){if(did()){$('st').innerHTML+=w('Listo. Esperando a los demás…')}else btn(b.map(([l,a])=>[l,()=>ans(a,Math.round(performance.now()-t0))]))}
+if(g.mine){const x=(g.any||st.t==pid)&&g.mine();if(x)btn(x)}
+g.run?.()}
+const sim=()=>GM[st.g]?.calc&&st.ph===0;
+let ct;const check=()=>{people();clearTimeout(ct);if(!sim())return;const a=res(),e=ids().filter(i=>st.pl.includes(i));if(!e.length||e.some(i=>!a[i]))return;const v=st.v;ct=setTimeout(()=>{if(st.v==v&&sim())reveal()},e[0]==pid?600:3000)};
+const reveal=()=>set({ph:1,...GM[st.g].calc(res())});
+function people(){net();const a=all(),l=ids(),r=res();$('join').hidden=!!my.n;$('inv').hidden=$('gs').hidden=!my.n;
+const tot=Object.values(a).reduce((s,p)=>s+p.k,0);$('num').textContent=tot;
+$('ppl').innerHTML=Object.keys(a).sort((x,y)=>a[y].k-a[x].k||a[y].s-a[x].s).map(i=>`<div class="pl"><b>${esc(a[i].n)}${l.includes(i)?'':' (ausente)'}</b><span>${a[i].k} chiliguaro${a[i].k==1?'':'s'}, ${a[i].s} sorbo${a[i].s==1?'':'s'}</span></div>`).join('')||'<p>Todavía no hay nadie.</p>';
+$('ros').innerHTML=l.map(i=>`<span class="${sim()?(r[i]?'y':''):st.t==i&&GM[st.g]?.turn?'y':''}">${nm(i)}</span>`).join('');
+$('skip').textContent=sim()&&Object.keys(r).length?'Ver ya':'Saltar'}
+$('list').innerHTML=G.map(g=>`<button data-g="${g[0]}" style="--b:${g[3]};--c:${g[4]}"><b>${g[1]}</b><span>${g[2]}</span></button>`).join('');
+$('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=GM[b.dataset.g].min||2;if(ids().length<n){$('net').textContent='Para este juego se ocupan al menos '+n+' conectados';return scrollTo(0,0)}scrollTo(0,0);start(b.dataset.g)};
+$('exit').onclick=()=>set({g:'',ph:0});$('skip').onclick=()=>sim()&&Object.keys(res()).length?reveal():start(st.g);$('wok').onclick=()=>$('water').hidden=true;
+$('join').onsubmit=e=>{e.preventDefault();const n=$('nm').value.trim();if(!n)return;my.n=n;my.j=Date.now();pubMe();draw()};
+$('share').onclick=async()=>{try{await navigator.share({title:'Chiliguaro',url:location.href})}catch(e){if(e.name!='AbortError')cp()}};
+const cp=()=>navigator.clipboard?.writeText(location.href).then(()=>$('copy').textContent='Copiado');$('copy').onclick=cp;
+$('cop').innerHTML=[14,58,300,344].map((x,i)=>`<g transform="translate(${x+(i>1?6:0)} 190)"><path d="M0 0H36L31 46H5Z" fill="#fff"/><path d="M2 12H34L30 42H6Z" fill="#d3212f"/></g>`).join('');
+draw();
+}
+</script></body></html>
