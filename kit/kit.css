@@ -78,7 +78,7 @@ button.k-name{background:none;border:0;cursor:pointer;color:inherit}button.k-nam
 /* pestañas que siguen hacia el lado */
 @media(max-width:560px){.tabs{-webkit-mask:linear-gradient(90deg,#000 88%,#0003);mask:linear-gradient(90deg,#000 88%,#0003);padding-right:26px}}
 /* personas del llamado, dos renglones en teléfono */
-@media(max-width:560px){table.t.c.per tr{display:grid;grid-template-columns:30px minmax(0,1fr) 112px;align-items:center;gap:0 6px;padding:9px 6px}table.t.c.per td{padding:2px 0}table.t.c.per td:before{display:none}table.t.c.per td:nth-child(2)>div{padding:0!important}table.t.c.per td:nth-child(4){grid-column:2}table.t.c.per td:nth-child(5){grid-column:1;grid-row:2;justify-content:center}table.t.c.per td:nth-child(6){grid-column:3}table.t.c.per td:nth-child(5) input{accent-color:var(--ok)}}
+@media(max-width:560px){table.t.c.per tr{display:grid;grid-template-columns:34px minmax(0,1fr) 132px;align-items:center;gap:0 6px;padding:10px 6px}table.t.c.per td{padding:2px 0}table.t.c.per td:before{display:none}table.t.c.per td:nth-child(2)>div{padding:0!important}table.t.c.per td:nth-child(4){grid-column:2/4}table.t.c.per td:nth-child(5){grid-column:2;gap:8px;min-height:44px}table.t.c.per td:nth-child(5)>*{flex:none}table.t.c.per td:nth-child(6){grid-column:3;grid-row:3}table.t.c.per td:nth-child(5) input{accent-color:var(--ok);margin:0}table.t.c.per td:nth-child(3) input{padding:6px 4px}.solo-t{display:inline!important}}.solo-t{display:none}
 /* ejemplo y vacíos */
 .ejem{display:flex;align-items:center;justify-content:center;gap:6px 18px;flex-wrap:wrap;padding:7px 16px;background:var(--panel2);border-bottom:1px solid var(--line2);color:var(--fg);font-size:14.5px}.ejem b{font-weight:600}.ejem .btn{min-height:40px;border-color:var(--line2);color:var(--fg);background:none}
 /* fichas de lista con vista previa */
@@ -90,3 +90,7 @@ button.k-name{background:none;border:0;cursor:pointer;color:inherit}button.k-nam
 
 /* Subtítulos y Luces en teléfono */
 .subm{display:none}@media(max-width:820px){.subm{display:flex;gap:8px;position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--bg);border-top:1px solid var(--line);padding:8px 12px calc(8px + env(safe-area-inset-bottom))}.subm .btn{flex:1;min-height:50px;padding:0 6px}.luzs{display:flex!important;flex-direction:column;align-items:stretch}.luzs>.stack:last-child{display:contents}.luzs .vis{order:-1;position:sticky;top:53px;z-index:6}.luzs .vis canvas{aspect-ratio:2.4!important;object-position:50% 32%!important}.pega>div:first-child>canvas{max-height:38vh!important}}
+
+/* lista de planos en teléfono: una ficha por plano */
+table.pls .ds{min-width:180px}@media(max-width:560px){table.t.c.pls tr{display:grid;grid-template-columns:38px auto minmax(0,1fr) auto;gap:2px 8px;align-items:center;padding:12px 8px}table.t.c.pls td{padding:0}table.t.c.pls td:before{display:none}table.t.c.pls td:nth-child(3){font-weight:600}table.t.c.pls td:nth-child(4),table.t.c.pls td:nth-child(5){grid-column:3;color:var(--mut);font-size:13.5px}table.t.c.pls td:nth-child(6){grid-column:2/5;min-width:0}table.t.c.pls td:nth-child(7){grid-column:4;grid-row:1}table.t.c.pls td:nth-child(8){grid-column:4;grid-row:2/4}}
+.arriba .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top))}

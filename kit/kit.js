@@ -112,6 +112,11 @@ export function Modal({title,onClose,children,foot,wide}){const r=useRef(),toc=u
 const imp=make=>new Promise(ok=>{const d=document.createElement('div');document.body.append(d);const end=v=>{render(null,d);d.remove();ok(v)};render(make(end),d)});
 export const ask=(title,text,yes='Eliminar')=>imp(end=>html`<${Modal} title=${title} onClose=${()=>end(false)} foot=${html`<button class="btn" onClick=${()=>end(false)}>Cancelar</button><button class="btn pri" onClick=${()=>end(true)}>${yes}</button>`}><p>${text}</p><//>`);
 export const prompt2=(title,label,val='')=>imp(end=>{let v=val;const go=()=>v.trim()&&end(v.trim());return html`<${Modal} title=${title} onClose=${()=>end(null)} foot=${html`<button class="btn" onClick=${()=>end(null)}>Cancelar</button><button class="btn pri" onClick=${go}>Guardar</button>`}><label class="f"><span>${label}</span><input value=${val} onInput=${e=>{v=e.target.value}} onKeyDown=${e=>e.key==='Enter'&&go()}/></label><//>`});
+/** El botón o gesto Atrás cierra lo que está abierto en vez de sacar de la app. */
+const PILA=[];let salta=0;addEventListener('popstate',()=>{if(salta){salta--;return}const t=PILA.pop();t&&t.f()});
+export function useAtras(on,fn){const f=useRef();f.current=fn;useEffect(()=>{if(!on)return;const t={f:()=>f.current()};PILA.push(t);history.pushState({lop:1},'');return()=>{const i=PILA.indexOf(t);if(i<0)return;PILA.splice(i,1);salta++;history.back()}},[!!on])}
+/** Escenas de un día, en el orden en que se van a rodar. */
+export const delDia=(r,id)=>(r?.escenas||[]).filter(e=>e.dia===id).map((e,i)=>[e.ord??1e3+i,i,e]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(x=>x[2]);
 /** Campo genérico. t: text|number|date|time|area|sel|check|range */
 /** Número que se puede escribir con coma o punto sin que el campo se reescriba. lazy: avisa al salir. */
 const DIN=/monto|costo|tarifa|presupuesto|precio|cobr|descuento|gasto|adelanto|valor|pag[oa]|watts|lux|\bMB\b|\bGB\b|\(K\)|kelvin|\(W\)/i;
