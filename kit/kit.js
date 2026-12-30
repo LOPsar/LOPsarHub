@@ -164,6 +164,8 @@ export async function conectar(){let A,B;try{[A,B,F]=await Promise.all([import(S
  const app=A.initializeApp(CFG);auth=B.getAuth(app);try{db=F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})})}catch(e){db=F.getFirestore(app)}return{B,auth}}
 export const entrar=u=>{ME.user={uid:u.uid,email:u.email||'',name:u.displayName||u.email};live('rodaje');state()};
 export const planDe=async()=>{try{const s=await F.getDoc(F.doc(db,'hub_profiles',ME.user.uid));return s.exists()&&s.data().plan==='pro'?'pro':'free'}catch(e){return'free'}};
+/** Portada del Hub con el proyecto de ejemplo, sin cuenta. */
+export async function ejemploHub(){EX=await import('./demo.js');Object.assign(PH,EX.FOTOS);RID=EX.RODAJE;OV.roles=null;OV.recientes=['llamado','planos','continuidad','gastos'];ME.user={uid:'ejemplo',email:'ejemplo',name:'Tú'};ME.status='Ejemplo';live('rodaje')}
 let APP='';
 /* enlaces entre apps del Hub: el ejemplo sigue abierto */
 if(EJ)document.addEventListener('click',e=>{const a=e.target.closest?.('a[href]');if(!a||a.target==='_blank'||a.closest('.ejem'))return;const u=new URL(a.href);if(u.href.startsWith(HUB)&&u.pathname!==new URL(HUB).pathname&&!/\/cotizador\//.test(u.pathname)&&!u.searchParams.has('ejemplo')){u.searchParams.set('ejemplo','');a.href=u.href.replace('ejemplo=','ejemplo')}},true);
