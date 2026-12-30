@@ -57,7 +57,7 @@ button:active{transform:scale(.97)}button:disabled{opacity:.4}.o{background:tran
 <script src="mqtt.min.js"></script>
 <script>
 {
-const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
+const BROKERS=['wss://mqtt.eclipseprojects.io:443/mqtt','wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
 const $=i=>document.getElementById(i),rnd=n=>Math.random()*n|0,R=a=>a[rnd(a.length)],esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),mix=a=>{a=[...a];for(let i=a.length;i>1;){const j=rnd(i--);[a[i],a[j]]=[a[j],a[i]]}return a},id=n=>Array.from({length:n},()=>R([...'abcdefghjkmnpqrstuvwxyz23456789'])).join('');
 let room=location.hash.slice(1).toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0,24);if(room.length<4){room='sala-'+id(6);history.replaceState(null,'','#'+room)}
 addEventListener('hashchange',()=>location.reload());
