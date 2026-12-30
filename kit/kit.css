@@ -10,7 +10,7 @@
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 var(--body);min-height:100vh;min-height:100dvh;-webkit-tap-highlight-color:transparent}
 button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}
-h1,h2,h3{font-family:var(--serif);font-weight:400;margin:0;line-height:1.08;text-wrap:balance}h3{font-family:var(--body);font-weight:600;line-height:1.25}
+h1,h2,h3{font-family:var(--serif);font-weight:400;margin:0;line-height:1.08;text-wrap:balance;overflow-wrap:anywhere}h3{font-family:var(--body);font-weight:600;line-height:1.25}
 h1{font-size:38px;letter-spacing:-.01em}h2{font-size:25px}h3{font-size:16px}p{margin:0}a{color:var(--fg);text-underline-offset:3px;text-decoration-color:var(--mut)}
 :focus-visible{outline:2px solid var(--fg);outline-offset:2px}
 /* cabecera */
